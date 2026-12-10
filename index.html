@@ -1380,7 +1380,7 @@ HDL Cholesterol    36        mg/dL    > 40
 TSH                5.6       uIU/mL"
           ></textarea>
           <p class="helper-hint">
-            <span class="en-text">Supports common Indian lab formats including Indian lakh grouping (e.g., <code>1,80,000</code>, <code>1,50,000 - 4,50,000</code>, <code>&lt; 200</code>, <code>&gt; 40</code>). If a reference range is missing, SehatSaathi falls back to a common adult range and clearly labels it.</span>
+            <span class="en-text">Supports common Indian lab formats including Indian lakh grouping (e.g., <code>1,80,000</code>, <code>1,50,000 - 4,50,000</code>, <code>&lt; 200</code>, <code>&gt; 40</code>) and common unit conversions (<code>g/L &rarr; g/dL</code>, <code>mmol/L &rarr; mg/dL</code>).</span>
             <span class="hi-text" style="display:block;">भारतीय लैब फॉर्मेट (जैसे 1,80,000 या 1,50,000 - 4,50,000) समर्थित हैं। अगर किसी टेस्ट की रेफरेंस रेंज नहीं लिखी है, तो ऐप सामान्य (common) रेंज का उपयोग करेगा और साफ तौर पर बताएगा।</span>
           </p>
         </div>
@@ -1854,7 +1854,7 @@ GENERATION RULES:
     };
 
     /* =========================================================================
-       2. LOCAL KNOWLEDGE BASE (24+ CORE BLOOD TESTS + RICH ALIASES)
+       2. LOCAL KNOWLEDGE BASE (24+ CORE BLOOD TESTS + RICH ALIASES & UNIT RULES)
        ========================================================================= */
     const KNOWLEDGE_BASE = [
       {
@@ -1864,6 +1864,10 @@ GENERATION RULES:
         category: "CBC / Blood Count",
         aliases: ["hb", "hgb", "hemoglobin", "haemoglobin", "hb%", "haemoglobin (hb)", "hemoglobin (hb)", "hb (hemoglobin)"],
         unit: "g/dL",
+        validUnits: ["g/dl", "gm/dl", "g%", "gm%", "g/100ml"],
+        conversions: [
+          { matchUnit: /^g\/l$/i, factor: 0.1, toUnit: "g/dL", fromLabel: "g/L" }
+        ],
         low: 12.0,
         high: 17.0,
         veryLow: 7.0,
@@ -1888,6 +1892,7 @@ GENERATION RULES:
         category: "CBC / Blood Count",
         aliases: ["rbc", "rbc count", "red blood cell", "red blood cells", "red blood cell count", "erythrocytes", "total rbc"],
         unit: "million/µL",
+        validUnits: ["million/ul", "million/µl", "million/μl", "mill/ul", "mill/µl", "mill/cumm", "million/cumm", "10^6/ul", "10^6/µl", "x10^6/ul", "m/ul"],
         low: 4.0,
         high: 5.9,
         veryLow: 2.5,
@@ -1910,20 +1915,29 @@ GENERATION RULES:
         category: "CBC / Blood Count",
         aliases: ["wbc", "wbc count", "tlc", "total leukocyte count", "total leucocyte count", "white blood cell", "white blood cells", "white blood cell count", "leukocytes"],
         unit: "/µL",
+        validUnits: ["/ul", "/µl", "/μl", "/cumm", "cells/cumm", "cells/ul", "cells/µl", "/mm3", "/mm^3"],
+        altScale: {
+          matchUnit: /10\^?3|k\/|thousand/i,
+          maxVal: 100,
+          unit: "×10³/µL",
+          low: 4.0,
+          high: 11.0,
+          veryLow: 1.5,
+          veryHigh: 30.0
+        },
         low: 4000,
         high: 11000,
         veryLow: 1500,
         veryHigh: 30000,
-        altScale: { maxVal: 100, unit: "×10³/µL", low: 4.0, high: 11.0, veryLow: 1.5, veryHigh: 30.0 },
         whatEn: "WBC (White Blood Cell / Total Leukocyte Count) measures the immune cells in your blood that help defend the body.",
         whatHi: "WBC (सफेद रक्त कोशिकाएं) शरीर की रोग-प्रतिरोधक (इम्यून) कोशिकाएं हैं जो संक्रमण से लड़ने में मदद करती हैं।",
         inRangeEn: "Your WBC count is within the reference range.",
         inRangeHi: "आपका WBC काउंट सामान्य सीमा के भीतर है।",
-        aboveEn: "Your WBC count is above the reference range. White cell counts can rise temporarily with infections, inflammation, physical stress, or certain medications — doctors often review the differential counts (neutrophils, lymphocytes) too.",
+        aboveEn: "Your WBC count is above the reference range. White cell counts can rise temporarily with infections, inflammation, physical stress, or certain regular prescriptions — doctors often review the differential counts (neutrophils, lymphocytes) too.",
         aboveHi: "आपका WBC काउंट सामान्य सीमा से ऊपर है। हाल के संक्रमण, सूजन, शारीरिक तनाव या कुछ दवाइयों से यह बढ़ सकता है। डॉक्टर इसे अन्य डिफरेंशियल काउंट्स के साथ देखते हैं।",
-        belowEn: "Your WBC count is below the reference range. Recent viral illnesses, nutritional factors, or medications can sometimes lower WBC — doctors review it alongside symptoms and differential counts.",
+        belowEn: "Your WBC count is below the reference range. Recent viral illnesses, nutritional factors, or regular prescriptions can sometimes lower WBC — doctors review it alongside symptoms and differential counts.",
         belowHi: "आपका WBC काउंट सामान्य सीमा से नीचे है। हाल के वायरल बुखार, पोषण या कुछ दवाइयों से यह कम हो सकता है — डॉक्टर इसे आपके लक्षणों के साथ देखते हैं।",
-        questionEn: "My WBC count is {status} at {val} {unit}. Could recent illness, stress, or medications explain this, and should it be repeated?",
+        questionEn: "My WBC count is {status} at {val} {unit}. Could recent illness, stress, or current prescriptions explain this, and should it be repeated?",
         questionHi: "मेरा WBC काउंट ({val} {unit}) सीमा से {statusHi} है। क्या हाल की किसी तबीयत या दवाई का इस पर असर हो सकता है, और क्या इसे दोबारा कराना चाहिए?"
       },
       {
@@ -1933,21 +1947,22 @@ GENERATION RULES:
         category: "CBC / Blood Count",
         aliases: ["platelets", "platelet", "platelet count", "plt", "thrombocytes"],
         unit: "/cumm",
-        low: 150000,
-        high: 450000,
-        veryLow: 50000,
-        veryHigh: 1000000,
+        validUnits: ["/cumm", "/ul", "/µl", "/μl", "cells/cumm", "cells/ul", "/mm3", "/mm^3"],
         altScales: [
           { matchUnit: /lakh|lac/i, maxVal: 15, unit: "lakh/µL", low: 1.5, high: 4.5, veryLow: 0.5, veryHigh: 10.0 },
           { matchUnit: /10\^?3|k\/|thousand/i, maxVal: 1500, unit: "×10³/µL", low: 150, high: 450, veryLow: 50, veryHigh: 1000 }
         ],
+        low: 150000,
+        high: 450000,
+        veryLow: 50000,
+        veryHigh: 1000000,
         whatEn: "Platelets are tiny blood cells that help your blood clot properly when you get a cut or bruise.",
         whatHi: "प्लेटलेट्स खून की छोटी कोशिकाएं हैं जो चोट लगने पर खून का थक्का जमाने में मदद करती हैं।",
         inRangeEn: "Your platelet count is within the reference range.",
         inRangeHi: "आपका प्लेटलेट काउंट सामान्य सीमा के भीतर है।",
         aboveEn: "Your platelet count is above the reference range. Platelets can rise reactively after inflammation, infection, or low iron levels, so doctors look at the full blood picture.",
         aboveHi: "आपका प्लेटलेट काउंट सामान्य सीमा से ऊपर है। शरीर में सूजन, संक्रमण या आयरन की कमी के बाद भी यह बढ़ सकता है।",
-        belowEn: "Your platelet count is below the reference range. Viral fevers, lab clumping artifacts, or medications can affect platelet readings — doctors check whether a repeat test or smear review is needed.",
+        belowEn: "Your platelet count is below the reference range. Viral fevers, lab clumping artifacts, or regular prescriptions can affect platelet readings — doctors check whether a repeat test or smear review is needed.",
         belowHi: "आपका प्लेटलेट काउंट सामान्य सीमा से नीचे है। वायरल बुखार, कुछ दवाइयों या सैंपल में क्लंपिंग से यह कम दिख सकता है — डॉक्टर तय करते हैं कि इसे कब दोबारा जाँचना है।",
         questionEn: "My Platelet count is {status} at {val} {unit}. Do we need a repeat test or a peripheral smear check to confirm this reading?",
         questionHi: "मेरा प्लेटलेट काउंट ({val} {unit}) सीमा से {statusHi} है। क्या इसकी पुष्टि के लिए दोबारा टेस्ट कराने की ज़रूरत है?"
@@ -1959,6 +1974,7 @@ GENERATION RULES:
         category: "CBC / Blood Count",
         aliases: ["mcv", "mean corpuscular volume"],
         unit: "fL",
+        validUnits: ["fl", "femtoliters", "um3", "µm3", "μm3"],
         low: 80,
         high: 100,
         veryLow: 55,
@@ -1981,6 +1997,10 @@ GENERATION RULES:
         category: "Blood Sugar / Diabetes Panel",
         aliases: ["fasting glucose", "fasting blood sugar", "fbs", "fbg", "glucose fasting", "blood sugar fasting", "fasting sugar", "glucose (fasting)", "blood glucose fasting", "plasma glucose fasting"],
         unit: "mg/dL",
+        validUnits: ["mg/dl", "mg%", "mg/100ml"],
+        conversions: [
+          { matchUnit: /^mmol\/l$/i, factor: 18, toUnit: "mg/dL", fromLabel: "mmol/L" }
+        ],
         low: 70,
         high: 99,
         veryLow: 50,
@@ -1991,7 +2011,7 @@ GENERATION RULES:
         inRangeHi: "आपकी खाली पेट ब्लड शुगर सामान्य सीमा के भीतर है।",
         aboveEn: "Your fasting glucose is above the reference range. Doctors interpret this alongside HbA1c, whether the fast was truly 8–12 hours, recent stress/sleep, and repeat readings before drawing conclusions.",
         aboveHi: "आपकी फास्टिंग शुगर सामान्य सीमा से ऊपर है। डॉक्टर इसे HbA1c, सही 8–12 घंटे के उपवास (फास्टिंग), और दोबारा टेस्ट के साथ मिलाकर देखते हैं।",
-        belowEn: "Your fasting glucose is below the reference range. Long fasting hours, heavy activity, or blood-sugar medications can sometimes cause low readings.",
+        belowEn: "Your fasting glucose is below the reference range. Long fasting hours, heavy activity, or blood-sugar prescriptions can sometimes cause low readings.",
         belowHi: "आपकी फास्टिंग शुगर सामान्य सीमा से नीचे है। बहुत देर तक भूखे रहने या शुगर की दवाइयों के कारण भी यह कम आ सकती है।",
         questionEn: "My Fasting Glucose is {status} at {val} {unit}. Should this be interpreted together with an HbA1c or a repeat fasting test?",
         questionHi: "मेरी फास्टिंग शुगर ({val} {unit}) सीमा से {statusHi} है। क्या इसे HbA1c या दोबारा फास्टिंग टेस्ट के साथ देखना चाहिए?"
@@ -2003,6 +2023,10 @@ GENERATION RULES:
         category: "Blood Sugar / Diabetes Panel",
         aliases: ["random glucose", "random blood sugar", "rbs", "random sugar", "blood sugar random", "glucose random", "blood sugar", "blood glucose", "glucose", "sugar"],
         unit: "mg/dL",
+        validUnits: ["mg/dl", "mg%", "mg/100ml"],
+        conversions: [
+          { matchUnit: /^mmol\/l$/i, factor: 18, toUnit: "mg/dL", fromLabel: "mmol/L" }
+        ],
         low: 70,
         high: 140,
         veryLow: 50,
@@ -2011,9 +2035,9 @@ GENERATION RULES:
         whatHi: "रैंडम ब्लड ग्लूकोज़ दिन के किसी भी समय आपके खून में शुगर का स्तर बताता है, चाहे आपने खाना कब भी खाया हो।",
         inRangeEn: "Your blood glucose reading is within the common reference range.",
         inRangeHi: "आपकी ब्लड शुगर सामान्य सीमा के भीतर है।",
-        aboveEn: "Your blood glucose reading is above the reference range. Meal timing, what was eaten recently, stress, and medicines can affect random readings — doctors often check Fasting Glucose and HbA1c alongside it.",
+        aboveEn: "Your blood glucose reading is above the reference range. Meal timing, what was eaten recently, stress, and regular prescriptions can affect random readings — doctors often check Fasting Glucose and HbA1c alongside it.",
         aboveHi: "आपकी ब्लड शुगर सामान्य सीमा से ऊपर है। हाल के भोजन के समय और अन्य कारकों का असर हो सकता है — डॉक्टर अक्सर इसके साथ फास्टिंग शुगर और HbA1c देखते हैं।",
-        belowEn: "Your blood glucose reading is below the reference range. Delayed meals, heavy exertion, or blood-sugar medicines can lower readings.",
+        belowEn: "Your blood glucose reading is below the reference range. Delayed meals, heavy exertion, or blood-sugar prescriptions can lower readings.",
         belowHi: "आपकी ब्लड शुगर सामान्य सीमा से नीचे है। भोजन में देरी या कुछ दवाइयों से ऐसा हो सकता है।",
         questionEn: "My Blood Glucose is {status} at {val} {unit}. Should we follow up with a Fasting Glucose or HbA1c test?",
         questionHi: "मेरी ब्लड शुगर ({val} {unit}) सीमा से {statusHi} है। क्या इसके साथ फास्टिंग शुगर या HbA1c की जाँच करनी चाहिए?"
@@ -2025,6 +2049,7 @@ GENERATION RULES:
         category: "Blood Sugar / Diabetes Panel",
         aliases: ["hba1c", "a1c", "glycated hemoglobin", "glycosylated hemoglobin", "hb a1c", "glycosylated hb"],
         unit: "%",
+        validUnits: ["%", "percent"],
         low: 4.0,
         high: 5.6,
         veryLow: null,
@@ -2047,6 +2072,7 @@ GENERATION RULES:
         category: "Lipid Profile",
         aliases: ["total cholesterol", "cholesterol total", "serum cholesterol", "cholesterol", "s. cholesterol", "t. cholesterol"],
         unit: "mg/dL",
+        validUnits: ["mg/dl", "mg%", "mg/100ml"],
         low: null,
         high: 200,
         veryLow: null,
@@ -2069,6 +2095,7 @@ GENERATION RULES:
         category: "Lipid Profile",
         aliases: ["ldl", "ldl cholesterol", "ldl-c", "ldl direct", "serum ldl", "bad cholesterol"],
         unit: "mg/dL",
+        validUnits: ["mg/dl", "mg%", "mg/100ml"],
         low: null,
         high: 100,
         veryLow: null,
@@ -2091,6 +2118,7 @@ GENERATION RULES:
         category: "Lipid Profile",
         aliases: ["hdl", "hdl cholesterol", "hdl-c", "serum hdl", "good cholesterol"],
         unit: "mg/dL",
+        validUnits: ["mg/dl", "mg%", "mg/100ml"],
         low: 40,
         high: null,
         veryLow: null,
@@ -2113,6 +2141,7 @@ GENERATION RULES:
         category: "Lipid Profile",
         aliases: ["triglycerides", "triglyceride", "tg", "tgl", "serum triglycerides", "s. triglycerides"],
         unit: "mg/dL",
+        validUnits: ["mg/dl", "mg%", "mg/100ml"],
         low: null,
         high: 150,
         veryLow: null,
@@ -2135,6 +2164,7 @@ GENERATION RULES:
         category: "Thyroid Profile",
         aliases: ["tsh", "s. tsh", "serum tsh", "thyroid stimulating hormone", "tsh ultra", "ultrasensitive tsh"],
         unit: "µIU/mL",
+        validUnits: ["uiu/ml", "µiu/ml", "μiu/ml", "miu/ml", "miu/l", "µiu/l", "uiu/l"],
         low: 0.4,
         high: 4.2,
         veryLow: 0.02,
@@ -2145,7 +2175,7 @@ GENERATION RULES:
         inRangeHi: "आपका TSH स्तर सामान्य सीमा के भीतर है।",
         aboveEn: "Your TSH is above the reference range. Interestingly, TSH rises when the body is asking the thyroid to work harder. Doctors often check Free T4/T3, time of day, and repeat TSH before making decisions.",
         aboveHi: "आपका TSH सामान्य सीमा से ऊपर है। जब थायरॉइड को अधिक काम करने का संकेत मिलता है तो TSH बढ़ सकता है। डॉक्टर अक्सर Free T4/T3 और दोबारा टेस्ट के साथ इसकी समीक्षा करते हैं।",
-        belowEn: "Your TSH is below the reference range. A lower TSH signals the thyroid to slow down. Doctors review Free T4/T3, symptoms, and any thyroid medicines or supplements (like biotin).",
+        belowEn: "Your TSH is below the reference range. A lower TSH signals the thyroid to slow down. Doctors review Free T4/T3, symptoms, and any thyroid prescriptions or supplements (like biotin).",
         belowHi: "आपका TSH सामान्य सीमा से नीचे है। डॉक्टर इसे Free T4/T3, आपके लक्षणों और वर्तमान दवाइयों के साथ मिलाकर देखते हैं।",
         questionEn: "My TSH is {status} at {val} {unit}. Should we also look at Free T4/T3 or recheck TSH after a few weeks?",
         questionHi: "मेरा TSH ({val} {unit}) सीमा से {statusHi} है। क्या इसके साथ Free T4/T3 देखना या कुछ हफ्तों बाद दोबारा टेस्ट कराना सही रहेगा?"
@@ -2157,6 +2187,7 @@ GENERATION RULES:
         category: "Vitamins & Nutrition",
         aliases: ["vitamin d", "vit d", "25-oh vitamin d", "25 oh vitamin d", "25(oh) vitamin d", "25-hydroxy vitamin d", "vitamin d total", "vit d3", "vitamin d3"],
         unit: "ng/mL",
+        validUnits: ["ng/ml"],
         low: 30,
         high: 100,
         veryLow: null,
@@ -2165,7 +2196,7 @@ GENERATION RULES:
         whatHi: "विटामिन D शरीर में कैल्शियम को सोखने में मदद करता है और हड्डियों व मांसपेशियों के लिए आवश्यक है।",
         inRangeEn: "Your Vitamin D level is within the reference range.",
         inRangeHi: "आपका विटामिन D स्तर सामान्य सीमा के भीतर है।",
-        aboveEn: "Your Vitamin D is above the reference range. High readings can happen after high-dose supplements — doctors often review any recent Vitamin D sachets, capsules, or injections you took.",
+        aboveEn: "Your Vitamin D is above the reference range. High readings can happen after high-dose supplements — doctors often review any recent Vitamin D sachets, capsules, or injections.",
         aboveHi: "आपका विटामिन D सामान्य सीमा से ऊपर है। अधिक मात्रा में सप्लीमेंट लेने से भी यह बढ़ सकता है — डॉक्टर आपके हाल के सप्लीमेंट्स के बारे में पूछ सकते हैं।",
         belowEn: "Your Vitamin D is below the reference range. Limited sunlight exposure and indoor lifestyles are very common reasons people have low Vitamin D in India; your doctor can advise whether follow-up steps are appropriate.",
         belowHi: "आपका विटामिन D सामान्य सीमा से नीचे है। धूप कम मिलने के कारण भारत में यह काफी आम देखा जाता है — आगे क्या करना है, इस पर डॉक्टर सही सलाह देंगे।",
@@ -2179,6 +2210,7 @@ GENERATION RULES:
         category: "Vitamins & Nutrition",
         aliases: ["vitamin b12", "vit b12", "b12", "vit. b12", "cyanocobalamin", "cobalamin", "serum b12", "serum vitamin b12"],
         unit: "pg/mL",
+        validUnits: ["pg/ml", "ng/l"],
         low: 200,
         high: 900,
         veryLow: null,
@@ -2187,11 +2219,11 @@ GENERATION RULES:
         whatHi: "विटामिन B12 नसों की सेहत और लाल रक्त कोशिकाओं के सही निर्माण के लिए बहुत महत्वपूर्ण है।",
         inRangeEn: "Your Vitamin B12 level is within the reference range.",
         inRangeHi: "आपका विटामिन B12 स्तर सामान्य सीमा के भीतर है।",
-        aboveEn: "Your Vitamin B12 is above the reference range. Taking B-complex multivitamins or recent B12 injections commonly raises this number, though doctors review it in full context.",
+        aboveEn: "Your Vitamin B12 is above the reference range. B-complex multivitamins or recent B12 injections commonly raise this number, though doctors review it in full context.",
         aboveHi: "आपका विटामिन B12 सामान्य सीमा से ऊपर है। मल्टीविटामिन या B12 सप्लीमेंट लेने से भी यह बढ़ सकता है।",
-        belowEn: "Your Vitamin B12 is below the reference range. Diet patterns, stomach absorption factors, or long-term acid-reducing/diabetes medicines are commonly reviewed by doctors alongside B12.",
+        belowEn: "Your Vitamin B12 is below the reference range. Diet patterns, stomach absorption factors, or long-term acid-reducing/diabetes prescriptions are commonly reviewed by doctors alongside B12.",
         belowHi: "आपका विटामिन B12 सामान्य सीमा से नीचे है। खान-पान, पेट से अवशोषण या कुछ नियमित दवाइयों के संदर्भ में डॉक्टर इसकी समीक्षा करते हैं।",
-        questionEn: "My Vitamin B12 is {status} at {val} {unit}. Should this be reviewed alongside my CBC/MCV and current diet or medications?",
+        questionEn: "My Vitamin B12 is {status} at {val} {unit}. Should this be reviewed alongside my CBC/MCV, diet, and current prescriptions?",
         questionHi: "मेरा विटामिन B12 ({val} {unit}) सीमा से {statusHi} है। क्या इसे मेरी CBC/MCV रिपोर्ट और वर्तमान दवाइयों के साथ देखना चाहिए?"
       },
       {
@@ -2201,6 +2233,7 @@ GENERATION RULES:
         category: "Kidney Function (KFT)",
         aliases: ["creatinine", "serum creatinine", "s. creatinine", "sr. creatinine", "creat", "s creatinine"],
         unit: "mg/dL",
+        validUnits: ["mg/dl", "mg%", "mg/100ml"],
         low: 0.6,
         high: 1.3,
         veryLow: null,
@@ -2209,11 +2242,11 @@ GENERATION RULES:
         whatHi: "क्रिएटिनिन मांसपेशियों के काम करने से बनने वाला एक सामान्य अपशिष्ट (वेस्ट) है जिसे किडनी खून से छानकर बाहर निकालती है।",
         inRangeEn: "Your Serum Creatinine is within the reference range.",
         inRangeHi: "आपका सीरम क्रिएटिनिन सामान्य सीमा के भीतर है।",
-        aboveEn: "Your Serum Creatinine is above the reference range. Hydration, heavy muscle mass/exercise, certain painkillers or medicines, and kidney filtering rate (eGFR) are things doctors examine together.",
+        aboveEn: "Your Serum Creatinine is above the reference range. Hydration, heavy muscle mass/exercise, certain painkillers or prescriptions, and kidney filtering rate (eGFR) are things doctors examine together.",
         aboveHi: "आपका सीरम क्रिएटिनिन सामान्य सीमा से ऊपर है। पानी की कमी, कुछ दवाइयाँ या किडनी की छानने की क्षमता (eGFR) — डॉक्टर इन सभी को साथ मिलाकर देखते हैं।",
         belowEn: "Your Serum Creatinine is below the reference range. Lower muscle mass or pregnancy can sometimes produce lower readings; your doctor can confirm if it is significant.",
         belowHi: "आपका सीरम क्रिएटिनिन सामान्य सीमा से नीचे है। कम मांसपेशी भार (muscle mass) में भी ऐसा हो सकता है — डॉक्टर इसे स्पष्ट कर सकते हैं।",
-        questionEn: "My Creatinine is {status} ({val} {unit}). What is my estimated eGFR, and could hydration or any current medicines be affecting it?",
+        questionEn: "My Creatinine is {status} ({val} {unit}). What is my estimated eGFR, and could hydration or any current prescriptions be affecting it?",
         questionHi: "मेरा क्रिएटिनिन ({val} {unit}) सीमा से {statusHi} है। मेरा अनुमानित eGFR क्या है और क्या पानी की कमी या किसी दवाई का इस पर असर हो सकता है?"
       },
       {
@@ -2223,6 +2256,7 @@ GENERATION RULES:
         category: "Kidney Function (KFT)",
         aliases: ["urea", "blood urea", "serum urea", "s. urea", "bun", "blood urea nitrogen"],
         unit: "mg/dL",
+        validUnits: ["mg/dl", "mg%", "mg/100ml"],
         low: 15,
         high: 45,
         veryLow: null,
@@ -2231,9 +2265,9 @@ GENERATION RULES:
         whatHi: "यूरिया भोजन के प्रोटीन के टूटने से बनता है और किडनी इसे खून से छानकर बाहर निकालती है।",
         inRangeEn: "Your Blood Urea level is within the reference range.",
         inRangeHi: "आपका ब्लड यूरिया सामान्य सीमा के भीतर है।",
-        aboveEn: "Your Blood Urea is above the reference range. Dehydration, high-protein intake, or kidney filtering changes are commonly reviewed alongside Creatinine.",
+        aboveEn: "Your Blood Urea is above the reference range. Dehydration, high-protein diet, or kidney filtering changes are commonly reviewed alongside Creatinine.",
         aboveHi: "आपका ब्लड यूरिया सामान्य सीमा से ऊपर है। कम पानी पीना, अधिक प्रोटीन या किडनी की कार्यप्रणाली के संदर्भ में डॉक्टर इसे क्रिएटिनिन के साथ देखते हैं।",
-        belowEn: "Your Blood Urea is below the reference range. Low protein intake or high fluid intake can sometimes lower urea.",
+        belowEn: "Your Blood Urea is below the reference range. Low protein diet or high fluid levels can sometimes lower urea.",
         belowHi: "आपका ब्लड यूरिया सामान्य सीमा से नीचे है। अधिक पानी या कम प्रोटीन लेने पर भी ऐसा दिख सकता है।",
         questionEn: "My Blood Urea is {status} ({val} {unit}). How does it look alongside my Creatinine and hydration level?",
         questionHi: "मेरा ब्लड यूरिया ({val} {unit}) सीमा से {statusHi} है। क्रिएटिनिन के साथ इसका क्या अर्थ है?"
@@ -2245,6 +2279,7 @@ GENERATION RULES:
         category: "Liver Function (LFT)",
         aliases: ["sgpt", "alt", "sgpt/alt", "sgpt (alt)", "alt (sgpt)", "alanine aminotransferase", "alanine transaminase", "s.g.p.t"],
         unit: "U/L",
+        validUnits: ["u/l", "iu/l"],
         low: 7,
         high: 45,
         veryLow: null,
@@ -2253,11 +2288,11 @@ GENERATION RULES:
         whatHi: "SGPT (जिसे ALT भी कहते हैं) मुख्य रूप से लिवर की कोशिकाओं में पाया जाने वाला एंजाइम है। लिवर पर तनाव होने पर खून में इसका स्तर बढ़ सकता है।",
         inRangeEn: "Your SGPT (ALT) level is within the reference range.",
         inRangeHi: "आपका SGPT (ALT) स्तर सामान्य सीमा के भीतर है।",
-        aboveEn: "Your SGPT (ALT) is above the reference range. Doctors consider factors like recent medicines/supplements, fatty liver risk factors, alcohol, viral tests, and SGOT/Bilirubin together.",
+        aboveEn: "Your SGPT (ALT) is above the reference range. Doctors consider factors like recent prescriptions/supplements, fatty liver risk factors, alcohol, viral tests, and SGOT/Bilirubin together.",
         aboveHi: "आपका SGPT (ALT) सामान्य सीमा से ऊपर है। डॉक्टर इसे SGOT, बिलीरुबिन, हाल की दवाइयों, और खान-पान/जीवनशैली के संदर्भ में देखते हैं।",
         belowEn: "Your SGPT (ALT) is below the listed lower limit; doctors generally interpret low-normal values in overall context.",
         belowHi: "आपका SGPT दी गई निचली सीमा से कम है; डॉक्टर इसे पूरी रिपोर्ट के साथ देखते हैं।",
-        questionEn: "My SGPT (ALT) is {status} at {val} {unit}. Could any medicines, supplements, or lifestyle factors be affecting it, and when should it be rechecked?",
+        questionEn: "My SGPT (ALT) is {status} at {val} {unit}. Could any prescriptions, supplements, or lifestyle factors be affecting it, and when should it be rechecked?",
         questionHi: "मेरा SGPT/ALT ({val} {unit}) सीमा से {statusHi} है। क्या किसी दवाई या खान-पान का इस पर असर हो सकता है, और इसे कब दोबारा जाँचना चाहिए?"
       },
       {
@@ -2267,6 +2302,7 @@ GENERATION RULES:
         category: "Liver Function (LFT)",
         aliases: ["sgot", "ast", "sgot/ast", "sgot (ast)", "ast (sgot)", "aspartate aminotransferase", "aspartate transaminase", "s.g.o.t"],
         unit: "U/L",
+        validUnits: ["u/l", "iu/l"],
         low: 8,
         high: 40,
         veryLow: null,
@@ -2275,7 +2311,7 @@ GENERATION RULES:
         whatHi: "SGOT (जिसे AST भी कहते हैं) लिवर के साथ-साथ मांसपेशियों में भी पाया जाने वाला एंजाइम है।",
         inRangeEn: "Your SGOT (AST) level is within the reference range.",
         inRangeHi: "आपका SGOT (AST) स्तर सामान्य सीमा के भीतर है।",
-        aboveEn: "Your SGOT (AST) is above the reference range. Because SGOT is present in both liver and muscles, doctors review it alongside SGPT, recent strenuous exercise, and medications.",
+        aboveEn: "Your SGOT (AST) is above the reference range. Because SGOT is present in both liver and muscles, doctors review it alongside SGPT, recent strenuous exercise, and regular prescriptions.",
         aboveHi: "आपका SGOT (AST) सामान्य सीमा से ऊपर है। चूँकि यह लिवर और मांसपेशियों दोनों में होता है, डॉक्टर इसे SGPT और हाल के भारी व्यायाम या दवाइयों के साथ देखते हैं।",
         belowEn: "Your SGOT (AST) is below the listed lower limit; ask your doctor if any follow-up is needed.",
         belowHi: "आपका SGOT दी गई निचली सीमा से कम है; इस बारे में डॉक्टर से समझें।",
@@ -2289,6 +2325,7 @@ GENERATION RULES:
         category: "Liver Function (LFT)",
         aliases: ["bilirubin", "total bilirubin", "t. bilirubin", "serum bilirubin", "bilirubin total", "s. bilirubin"],
         unit: "mg/dL",
+        validUnits: ["mg/dl", "mg%", "mg/100ml"],
         low: 0.2,
         high: 1.2,
         veryLow: null,
@@ -2311,6 +2348,7 @@ GENERATION RULES:
         category: "Minerals & Electrolytes",
         aliases: ["calcium", "serum calcium", "total calcium", "s. calcium", "ca", "ca++"],
         unit: "mg/dL",
+        validUnits: ["mg/dl", "mg%", "mg/100ml"],
         low: 8.5,
         high: 10.5,
         veryLow: 6.5,
@@ -2319,7 +2357,7 @@ GENERATION RULES:
         whatHi: "कैल्शियम हड्डियों की मज़बूती, मांसपेशियों और नसों के सही काम करने के लिए ज़रूरी खनिज है।",
         inRangeEn: "Your Serum Calcium is within the reference range.",
         inRangeHi: "आपका सीरम कैल्शियम सामान्य सीमा के भीतर है।",
-        aboveEn: "Your Serum Calcium is above the reference range. Doctors often check Vitamin D, albumin, parathyroid hormone (PTH), and any supplements you take.",
+        aboveEn: "Your Serum Calcium is above the reference range. Doctors often check Vitamin D, albumin, parathyroid hormone (PTH), and any supplements.",
         aboveHi: "आपका सीरम कैल्शियम सामान्य सीमा से ऊपर है। डॉक्टर इसके साथ विटामिन D, एल्ब्यूमिन और आपके सप्लीमेंट्स की समीक्षा करते हैं।",
         belowEn: "Your Serum Calcium is below the reference range. Doctors commonly evaluate Vitamin D and blood protein (albumin) levels alongside calcium.",
         belowHi: "आपका सीरम कैल्शियम सामान्य सीमा से नीचे है। डॉक्टर अक्सर इसे विटामिन D और एल्ब्यूमिन के स्तर के साथ मिलाकर देखते हैं।",
@@ -2333,6 +2371,7 @@ GENERATION RULES:
         category: "Minerals & Electrolytes",
         aliases: ["sodium", "serum sodium", "s. sodium", "na", "na+"],
         unit: "mEq/L",
+        validUnits: ["meq/l", "mmol/l"],
         low: 135,
         high: 145,
         veryLow: 120,
@@ -2341,11 +2380,11 @@ GENERATION RULES:
         whatHi: "सोडियम एक प्रमुख इलेक्ट्रोलाइट है जो शरीर में पानी का संतुलन, नसों और मांसपेशियों के काम को बनाए रखता है।",
         inRangeEn: "Your Serum Sodium is within the reference range.",
         inRangeHi: "आपका सीरम सोडियम सामान्य सीमा के भीतर है।",
-        aboveEn: "Your Serum Sodium is above the reference range. Fluid balance (dehydration), recent vomiting/diarrhea, or certain medications can shift sodium levels.",
+        aboveEn: "Your Serum Sodium is above the reference range. Fluid balance (dehydration), recent vomiting/diarrhea, or certain regular prescriptions can shift sodium levels.",
         aboveHi: "आपका सीरम सोडियम सामान्य सीमा से ऊपर है। शरीर में पानी की कमी या कुछ दवाइयों से सोडियम का स्तर बदल सकता है।",
-        belowEn: "Your Serum Sodium is below the reference range. Fluid intake, certain blood pressure medicines (diuretics), or recent illness can affect sodium — doctors review this carefully.",
+        belowEn: "Your Serum Sodium is below the reference range. Fluid balance, certain blood pressure prescriptions (diuretics), or recent illness can affect sodium — doctors review this carefully.",
         belowHi: "आपका सीरम सोडियम सामान्य सीमा से नीचे है। कुछ ब्लड प्रेशर दवाइयों, पानी के असंतुलन या हाल की बीमारी से यह कम हो सकता है — डॉक्टर इसे ध्यान से देखते हैं।",
-        questionEn: "My Sodium is {status} at {val} {unit}. Could hydration or any of my regular medicines be influencing this?",
+        questionEn: "My Sodium is {status} at {val} {unit}. Could hydration or any of my regular prescriptions be influencing this?",
         questionHi: "मेरा सोडियम ({val} {unit}) सीमा से {statusHi} है। क्या पानी के स्तर या किसी नियमित दवाई का इस पर असर हो सकता है?"
       },
       {
@@ -2355,6 +2394,7 @@ GENERATION RULES:
         category: "Minerals & Electrolytes",
         aliases: ["potassium", "serum potassium", "s. potassium", "k", "k+"],
         unit: "mEq/L",
+        validUnits: ["meq/l", "mmol/l"],
         low: 3.5,
         high: 5.1,
         veryLow: 2.5,
@@ -2365,9 +2405,9 @@ GENERATION RULES:
         inRangeHi: "आपका सीरम पोटैशियम सामान्य सीमा के भीतर है।",
         aboveEn: "Your Serum Potassium is above the reference range. Because potassium is important for heart rhythm and can also occasionally be elevated due to sample handling (hemolysis), doctors evaluate high readings promptly.",
         aboveHi: "आपका सीरम पोटैशियम सामान्य सीमा से ऊपर है। यह हृदय की धड़कन के लिए संवेदनशील होता है और कभी-कभी सैंपल हैंडलिंग से भी बढ़ा दिख सकता है — डॉक्टर इसे समय पर देखते हैं।",
-        belowEn: "Your Serum Potassium is below the reference range. Vomiting, loose motions, or certain blood pressure medicines can lower potassium — discuss this promptly with your doctor.",
+        belowEn: "Your Serum Potassium is below the reference range. Vomiting, loose motions, or certain blood pressure prescriptions can lower potassium — discuss this promptly with your doctor.",
         belowHi: "आपका सीरम पोटैशियम सामान्य सीमा से नीचे है। उल्टी-दस्त या कुछ दवाइयों से यह कम हो सकता है — इस पर डॉक्टर से समय पर बात करें।",
-        questionEn: "My Potassium is {status} at {val} {unit}. Should we recheck it promptly to confirm, and could any medications be affecting it?",
+        questionEn: "My Potassium is {status} at {val} {unit}. Should we recheck it promptly to confirm, and could any regular prescriptions be affecting it?",
         questionHi: "मेरा पोटैशियम ({val} {unit}) सीमा से {statusHi} है। क्या इसकी पुष्टि के लिए तुरंत दोबारा जाँच करानी चाहिए और क्या किसी दवाई का असर हो सकता है?"
       },
       {
@@ -2377,6 +2417,7 @@ GENERATION RULES:
         category: "Inflammation Markers",
         aliases: ["esr", "erythrocyte sedimentation rate", "sed rate"],
         unit: "mm/hr",
+        validUnits: ["mm/hr", "mm/1st hr", "mm/h", "mm/1hr", "mm"],
         low: 0,
         high: 20,
         veryLow: null,
@@ -2399,6 +2440,7 @@ GENERATION RULES:
         category: "Inflammation Markers",
         aliases: ["crp", "c-reactive protein", "c reactive protein", "hs-crp", "hscrp", "quantitative crp"],
         unit: "mg/L",
+        validUnits: ["mg/l"],
         low: 0,
         high: 5.0,
         veryLow: null,
@@ -2496,6 +2538,14 @@ GENERATION RULES:
         .toLowerCase()
         .replace(/[\(\)\[\],:;]/g, " ")
         .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function normalizeUnitToken(unit) {
+      return String(unit || "")
+        .toLowerCase()
+        .replace(/μ/g, "µ")
+        .replace(/\s+/g, "")
         .trim();
     }
 
@@ -2636,10 +2686,11 @@ GENERATION RULES:
           .replace(/^[:\-\s]+|[:\-\s]+$/g, "")
           .trim();
 
-        // Keep only reasonable unit string (up to 2 tokens like "lakh/uL" or "million /uL")
+        // Keep only reasonable unit string (allow scientific notation like "x 10^3 / uL")
         const unitTokens = unit.split(/\s+/).filter(Boolean);
-        if (unitTokens.length > 2) {
-          unit = unitTokens.slice(0, 2).join(" ");
+        const maxTokens = /10\^/.test(unit) ? 4 : 2;
+        if (unitTokens.length > maxTokens) {
+          unit = unitTokens.slice(0, maxTokens).join(" ");
         }
 
         parsed.push({
@@ -2787,49 +2838,128 @@ GENERATION RULES:
     }
 
     /* =========================================================================
-       6. ANALYSIS ENGINE (RANGE PRECEDENCE, CRITICAL THRESHOLDS, EXPLANATIONS)
+       6. ANALYSIS ENGINE (UNIT-MISMATCH GUARD, RANGE PRECEDENCE, CRITICAL ALERTS)
        ========================================================================= */
-    function resolveFallbackRange(kbItem, value, unit) {
-      if (!kbItem) return null;
+    function resolveFallbackRangeWithUnitGuard(kbItem, value, unit) {
+      if (!kbItem) {
+        return { matched: false, unitMismatch: false, converted: false };
+      }
 
-      // Special multi-scale handling for Platelets
-      if (kbItem.altScales) {
-        for (const scale of kbItem.altScales) {
-          if (unit && scale.matchUnit.test(unit)) {
-            return { low: scale.low, high: scale.high, veryLow: scale.veryLow, veryHigh: scale.veryHigh, unit: scale.unit };
+      const normUnit = normalizeUnitToken(unit);
+
+      // 1. Explicit unit conversion pairs (e.g., Hb g/L -> g/dL, Glucose mmol/L -> mg/dL)
+      if (normUnit && Array.isArray(kbItem.conversions)) {
+        for (const conv of kbItem.conversions) {
+          if (conv.matchUnit.test(normUnit)) {
+            const convertedVal = Math.round(value * conv.factor * 100) / 100;
+            return {
+              matched: true,
+              unitMismatch: false,
+              converted: true,
+              convertedValue: convertedVal,
+              convertedFrom: `${formatNum(value)} ${unit.trim()}`,
+              fromUnitLabel: conv.fromLabel,
+              unit: conv.toUnit,
+              low: kbItem.low,
+              high: kbItem.high,
+              veryLow: kbItem.veryLow,
+              veryHigh: kbItem.veryHigh
+            };
           }
-        }
-        // Heuristic by numeric magnitude when unit missing or ambiguous
-        if (value <= 15) {
-          const s = kbItem.altScales[0];
-          return { low: s.low, high: s.high, veryLow: s.veryLow, veryHigh: s.veryHigh, unit: s.unit };
-        }
-        if (value > 15 && value <= 1500) {
-          const s = kbItem.altScales[1];
-          return { low: s.low, high: s.high, veryLow: s.veryLow, veryHigh: s.veryHigh, unit: s.unit };
         }
       }
 
-      // Special dual-scale handling for WBC (4.0-11.0 x10^3/uL vs 4000-11000 /uL)
+      // 2. Multi-scale variants for Platelets (lakh/uL, x10^3/uL, /cumm)
+      if (kbItem.altScales) {
+        for (const scale of kbItem.altScales) {
+          if (normUnit && scale.matchUnit.test(normUnit)) {
+            return {
+              matched: true,
+              unitMismatch: false,
+              converted: false,
+              unit: scale.unit,
+              low: scale.low,
+              high: scale.high,
+              veryLow: scale.veryLow,
+              veryHigh: scale.veryHigh
+            };
+          }
+        }
+        if (!normUnit) {
+          if (value <= 15) {
+            const s = kbItem.altScales[0];
+            return { matched: true, unitMismatch: false, converted: false, unit: s.unit, low: s.low, high: s.high, veryLow: s.veryLow, veryHigh: s.veryHigh };
+          }
+          if (value > 15 && value <= 1500) {
+            const s = kbItem.altScales[1];
+            return { matched: true, unitMismatch: false, converted: false, unit: s.unit, low: s.low, high: s.high, veryLow: s.veryLow, veryHigh: s.veryHigh };
+          }
+        }
+      }
+
+      // 3. Dual-scale variant for WBC (x10^3/uL vs /cumm)
       if (kbItem.altScale) {
-        const unitIndicatesThousand = unit && /10\^?3|k\/|thousand/i.test(unit);
-        if (unitIndicatesThousand || value <= kbItem.altScale.maxVal) {
+        if (normUnit && kbItem.altScale.matchUnit.test(normUnit)) {
           return {
+            matched: true,
+            unitMismatch: false,
+            converted: false,
+            unit: kbItem.altScale.unit,
             low: kbItem.altScale.low,
             high: kbItem.altScale.high,
             veryLow: kbItem.altScale.veryLow,
-            veryHigh: kbItem.altScale.veryHigh,
-            unit: kbItem.altScale.unit
+            veryHigh: kbItem.altScale.veryHigh
+          };
+        }
+        if (!normUnit && value <= kbItem.altScale.maxVal) {
+          return {
+            matched: true,
+            unitMismatch: false,
+            converted: false,
+            unit: kbItem.altScale.unit,
+            low: kbItem.altScale.low,
+            high: kbItem.altScale.high,
+            veryLow: kbItem.altScale.veryLow,
+            veryHigh: kbItem.altScale.veryHigh
           };
         }
       }
 
+      // 4. Empty unit -> assume standard KB unit
+      if (!normUnit) {
+        return {
+          matched: true,
+          unitMismatch: false,
+          converted: false,
+          unit: kbItem.unit,
+          low: kbItem.low,
+          high: kbItem.high,
+          veryLow: kbItem.veryLow,
+          veryHigh: kbItem.veryHigh
+        };
+      }
+
+      // 5. Check whether reported unit matches known valid units for this test
+      const validList = (kbItem.validUnits || [kbItem.unit]).map(normalizeUnitToken);
+      if (validList.includes(normUnit)) {
+        return {
+          matched: true,
+          unitMismatch: false,
+          converted: false,
+          unit: unit.trim(),
+          low: kbItem.low,
+          high: kbItem.high,
+          veryLow: kbItem.veryLow,
+          veryHigh: kbItem.veryHigh
+        };
+      }
+
+      // 6. Unit mismatch with no conversion & no user range -> NEVER apply common range blindly
       return {
-        low: kbItem.low,
-        high: kbItem.high,
-        veryLow: kbItem.veryLow,
-        veryHigh: kbItem.veryHigh,
-        unit: kbItem.unit
+        matched: false,
+        unitMismatch: true,
+        converted: false,
+        expectedUnit: kbItem.unit
       };
     }
 
@@ -2840,7 +2970,7 @@ GENERATION RULES:
 
       // 1) Haemoglobin / Hb < 7 g/dL
       if (kbId === "hb" || /\b(hb|hgb|hemoglobin|haemoglobin)\b/.test(cleanName)) {
-        const valGdL = /g\/l\b/.test(u) && !/g\/dl\b/.test(u) ? value / 10 : value;
+        const valGdL = /^g\/l$/.test(u) ? value / 10 : value;
         if (valGdL < 7) return true;
       }
 
@@ -2861,7 +2991,7 @@ GENERATION RULES:
       // 3) Fasting or Random Glucose / Sugar > 300 mg/dL (exclude HbA1c)
       const isHbA1c = kbId === "hba1c" || /\b(hba1c|a1c|glycated|glycosylated)\b/.test(cleanName);
       if (!isHbA1c && (kbId === "fasting_glucose" || kbId === "random_glucose" || /\b(glucose|sugar|fbs|fbg|rbs|ppbs)\b/.test(cleanName))) {
-        const valMgDl = /mmol/.test(u) ? value * 18.0182 : value;
+        const valMgDl = /mmol/.test(u) ? value * 18 : value;
         if (valMgDl > 300) return true;
       }
 
@@ -2893,20 +3023,27 @@ GENERATION RULES:
         const kb = matchKnowledgeBase(item.testName);
         const hasUserRange = item.userLow !== null || item.userHigh !== null;
 
+        let evalValue = item.value;
         let low = null;
         let high = null;
         let veryLow = null;
         let veryHigh = null;
         let rangeSource = "none"; // 'user' | 'common' | 'none'
+        let provenanceLabel = "Range: not provided";
+        let provenanceLabelHi = "रेंज उपलब्ध नहीं";
         let displayUnit = item.unit || (kb ? kb.unit : "");
-
-        const fallback = resolveFallbackRange(kb, item.value, item.unit);
+        let convertedFrom = null;
+        let unitMismatch = false;
 
         if (hasUserRange) {
           low = item.userLow;
           high = item.userHigh;
           rangeSource = "user";
-          if (fallback && kb) {
+          provenanceLabel = "Range: from your report";
+          provenanceLabelHi = "आपकी रिपोर्ट से";
+
+          const fallback = resolveFallbackRangeWithUnitGuard(kb, item.value, item.unit);
+          if (fallback && fallback.matched && kb) {
             if (fallback.veryLow !== null && low !== null && Math.abs(low - (fallback.low ?? low)) <= Math.max(low * 0.5, 5)) {
               veryLow = fallback.veryLow;
             }
@@ -2914,21 +3051,39 @@ GENERATION RULES:
               veryHigh = fallback.veryHigh;
             }
           }
-        } else if (fallback) {
-          low = fallback.low;
-          high = fallback.high;
-          veryLow = fallback.veryLow;
-          veryHigh = fallback.veryHigh;
-          rangeSource = "common";
-          if (!displayUnit) displayUnit = fallback.unit;
+        } else if (kb) {
+          const fallback = resolveFallbackRangeWithUnitGuard(kb, item.value, item.unit);
+          if (fallback.matched) {
+            if (fallback.converted) {
+              evalValue = fallback.convertedValue;
+              convertedFrom = fallback.convertedFrom;
+              displayUnit = fallback.unit;
+              provenanceLabel = `Range: common range used (converted from ${fallback.fromUnitLabel})`;
+              provenanceLabelHi = `सामान्य रेंज (${fallback.fromUnitLabel} से बदला गया)`;
+            } else {
+              if (!displayUnit) displayUnit = fallback.unit;
+              provenanceLabel = "Range: common range used";
+              provenanceLabelHi = "सामान्य रेंज उपयोग";
+            }
+            low = fallback.low;
+            high = fallback.high;
+            veryLow = fallback.veryLow;
+            veryHigh = fallback.veryHigh;
+            rangeSource = "common";
+          } else if (fallback.unitMismatch) {
+            unitMismatch = true;
+            rangeSource = "none";
+            provenanceLabel = `Range: unit mismatch (common range uses ${fallback.expectedUnit})`;
+            provenanceLabelHi = `इकाई अलग है (सामान्य रेंज ${fallback.expectedUnit} में है)`;
+          }
         }
 
         // Determine status
         let status = "unknown"; // 'in-range' | 'above' | 'below' | 'unknown'
         if (low !== null || high !== null) {
-          if (low !== null && item.value < low) {
+          if (low !== null && evalValue < low) {
             status = "below";
-          } else if (high !== null && item.value > high) {
+          } else if (high !== null && evalValue > high) {
             status = "above";
           } else {
             status = "in-range";
@@ -2936,19 +3091,18 @@ GENERATION RULES:
         }
 
         // Determine very abnormal flag (explicit normalized critical thresholds + severe fallback bounds)
-        let isVeryAbnormal = checkExplicitCriticalThreshold(item.testName, kb, item.value, displayUnit);
-        if (!isVeryAbnormal) {
+        let isVeryAbnormal = !unitMismatch && checkExplicitCriticalThreshold(item.testName, kb, evalValue, displayUnit);
+        if (!isVeryAbnormal && !unitMismatch && status !== "unknown") {
           const isExplicitFive = kb && ["hb", "platelets", "fasting_glucose", "random_glucose", "potassium", "creatinine"].includes(kb.id);
           if (!isExplicitFive) {
-            if (status === "below" && veryLow !== null && item.value < veryLow) {
+            if (status === "below" && veryLow !== null && evalValue < veryLow) {
               isVeryAbnormal = true;
             }
-            if (status === "above" && veryHigh !== null && item.value > veryHigh) {
+            if (status === "above" && veryHigh !== null && evalValue > veryHigh) {
               isVeryAbnormal = true;
             }
           } else {
-            // Also catch severe low Potassium (< 2.5) or severe low Glucose (< 50)
-            if (status === "below" && veryLow !== null && item.value < veryLow && (kb.id === "potassium" || kb.id === "fasting_glucose" || kb.id === "random_glucose")) {
+            if (status === "below" && veryLow !== null && evalValue < veryLow && (kb.id === "potassium" || kb.id === "fasting_glucose" || kb.id === "random_glucose")) {
               isVeryAbnormal = true;
             }
           }
@@ -2961,7 +3115,10 @@ GENERATION RULES:
         if (kb) {
           whatEn = kb.whatEn;
           whatHi = kb.whatHi;
-          if (status === "in-range") {
+          if (unitMismatch) {
+            meaningEn = `Your report lists "${item.unit}", whereas SehatSaathi's built-in common range is in "${kb.unit}". To avoid misreading different measurement units, no common range was applied. Please enter the reference range printed on your lab report or review this value with your doctor.`;
+            meaningHi = `आपकी रिपोर्ट में इकाई "${item.unit}" लिखी है जबकि सामान्य रेंज "${kb.unit}" में होती है। गलत तुलना से बचने के लिए सामान्य रेंज लागू नहीं की गई है — कृपया अपनी रिपोर्ट पर छपी रेफरेंस रेंज दर्ज करें।`;
+          } else if (status === "in-range") {
             meaningEn = kb.inRangeEn;
             meaningHi = kb.inRangeHi;
           } else if (status === "above") {
@@ -2974,7 +3131,12 @@ GENERATION RULES:
             meaningEn = "No reference range was available to compare this number against.";
             meaningHi = "इस मान की तुलना करने के लिए रेफरेंस रेंज उपलब्ध नहीं थी।";
           }
-          if (rangeSource === "common" && kb.rangeNoteEn) {
+
+          if (convertedFrom) {
+            meaningEn = `Converted from ${convertedFrom} to ${formatNum(evalValue)} ${displayUnit} to compare fairly against the common ${displayUnit} range. ` + meaningEn;
+            meaningHi = `${convertedFrom} को सामान्य ${displayUnit} रेंज से सही तुलना के लिए ${formatNum(evalValue)} ${displayUnit} में बदला गया है। ` + meaningHi;
+          }
+          if (!unitMismatch && rangeSource === "common" && kb.rangeNoteEn) {
             meaningEn += " " + kb.rangeNoteEn;
             meaningHi += " " + kb.rangeNoteHi;
           }
@@ -2984,16 +3146,16 @@ GENERATION RULES:
           whatHi = `"${item.testName}" हमारे बिल्ट-इन सामान्य टेस्ट की सूची में नहीं है, लेकिन किसी भी लैब टेस्ट को उसकी प्रिंटेड रेफरेंस रेंज से तुलना करके समझा जा सकता है। हर लैब अपनी मशीन और उम्र/लिंग के आधार पर सामान्य सीमा तय करती है।`;
 
           if (status === "in-range") {
-            meaningEn = `Your reading (${formatNum(item.value)} ${displayUnit}) sits within the reference range (${rangeText}) provided from your report. Your doctor can confirm how it fits your overall checkup.`;
-            meaningHi = `आपका मान (${formatNum(item.value)} ${displayUnit}) आपकी रिपोर्ट की सामान्य सीमा (${rangeText}) के भीतर है। डॉक्टर इसे आपकी पूरी सेहत के संदर्भ में स्पष्ट कर सकते हैं।`;
+            meaningEn = `Your reading (${formatNum(evalValue)} ${displayUnit}) sits within the reference range (${rangeText}) provided from your report. Your doctor can confirm how it fits your overall checkup.`;
+            meaningHi = `आपका मान (${formatNum(evalValue)} ${displayUnit}) आपकी रिपोर्ट की सामान्य सीमा (${rangeText}) के भीतर है। डॉक्टर इसे आपकी पूरी सेहत के संदर्भ में स्पष्ट कर सकते हैं।`;
           } else if (status === "above") {
-            meaningEn = `Your reading (${formatNum(item.value)} ${displayUnit}) is above the reference range (${rangeText}). A value above range does not by itself tell you the cause — lab methods, timing, medicines, or temporary factors can all play a role. Please review this test with your doctor.`;
-            meaningHi = `आपका मान (${formatNum(item.value)} ${displayUnit}) सामान्य सीमा (${rangeText}) से ऊपर है। केवल एक बढ़ा मान कारण नहीं बताता — इस टेस्ट के अर्थ और अगले कदम के लिए डॉक्टर से चर्चा करें।`;
+            meaningEn = `Your reading (${formatNum(evalValue)} ${displayUnit}) is above the reference range (${rangeText}). A value above range does not by itself tell you the cause — lab methods, timing, prescriptions, or temporary factors can all play a role. Please review this test with your doctor.`;
+            meaningHi = `आपका मान (${formatNum(evalValue)} ${displayUnit}) सामान्य सीमा (${rangeText}) से ऊपर है। केवल एक बढ़ा मान कारण नहीं बताता — इस टेस्ट के अर्थ और अगले कदम के लिए डॉक्टर से चर्चा करें।`;
           } else if (status === "below") {
-            meaningEn = `Your reading (${formatNum(item.value)} ${displayUnit}) is below the reference range (${rangeText}). A value below range needs clinical context (age, symptoms, other results) from your doctor to interpret properly.`;
-            meaningHi = `आपका मान (${formatNum(item.value)} ${displayUnit}) सामान्य सीमा (${rangeText}) से नीचे है। इसका सही मतलब समझने के लिए अपने डॉक्टर से सलाह लें।`;
+            meaningEn = `Your reading (${formatNum(evalValue)} ${displayUnit}) is below the reference range (${rangeText}). A value below range needs clinical context (age, symptoms, other results) from your doctor to interpret properly.`;
+            meaningHi = `आपका मान (${formatNum(evalValue)} ${displayUnit}) सामान्य सीमा (${rangeText}) से नीचे है। इसका सही मतलब समझने के लिए अपने डॉक्टर से सलाह लें।`;
           } else {
-            meaningEn = `Because no reference range was entered for "${item.testName}", check the "Bio. Ref. Interval" column printed on your original lab sheet and compare ${formatNum(item.value)} ${displayUnit} against that range, or ask your doctor what range applies to you.`;
+            meaningEn = `Because no reference range was entered for "${item.testName}", check the "Bio. Ref. Interval" column printed on your original lab sheet and compare ${formatNum(evalValue)} ${displayUnit} against that range, or ask your doctor what range applies to you.`;
             meaningHi = `"${item.testName}" के लिए रेफरेंस रेंज दर्ज नहीं थी। कृपया अपनी असली लैब रिपोर्ट पर छपी "Reference Range" देखें और डॉक्टर से समझें।`;
           }
         }
@@ -3002,27 +3164,27 @@ GENERATION RULES:
         let markerPct = 50;
         if (low !== null && high !== null) {
           const span = Math.max(high - low, 0.001);
-          if (item.value < low) {
-            const ratio = Math.min((low - item.value) / (span * 0.8), 1);
+          if (evalValue < low) {
+            const ratio = Math.min((low - evalValue) / (span * 0.8), 1);
             markerPct = Math.max(4, 24 - ratio * 20);
-          } else if (item.value > high) {
-            const ratio = Math.min((item.value - high) / (span * 0.8), 1);
+          } else if (evalValue > high) {
+            const ratio = Math.min((evalValue - high) / (span * 0.8), 1);
             markerPct = Math.min(96, 76 + ratio * 20);
           } else {
-            markerPct = 24 + ((item.value - low) / span) * 52;
+            markerPct = 24 + ((evalValue - low) / span) * 52;
           }
         } else if (high !== null) {
-          if (item.value <= high) {
-            markerPct = Math.max(26, 26 + (item.value / Math.max(high, 0.1)) * 48);
+          if (evalValue <= high) {
+            markerPct = Math.max(26, 26 + (evalValue / Math.max(high, 0.1)) * 48);
           } else {
-            const ratio = Math.min((item.value - high) / Math.max(high * 0.7, 1), 1);
+            const ratio = Math.min((evalValue - high) / Math.max(high * 0.7, 1), 1);
             markerPct = Math.min(96, 76 + ratio * 20);
           }
         } else if (low !== null) {
-          if (item.value >= low) {
-            markerPct = Math.min(74, 30 + ((item.value - low) / Math.max(low, 1)) * 35);
+          if (evalValue >= low) {
+            markerPct = Math.min(74, 30 + ((evalValue - low) / Math.max(low, 1)) * 35);
           } else {
-            const ratio = Math.min((low - item.value) / Math.max(low * 0.6, 1), 1);
+            const ratio = Math.min((low - evalValue) / Math.max(low * 0.6, 1), 1);
             markerPct = Math.max(4, 24 - ratio * 20);
           }
         }
@@ -3034,12 +3196,18 @@ GENERATION RULES:
           category: kb ? kb.category : "Other Lab Test",
           isKnown: Boolean(kb),
           kb,
-          value: item.value,
+          value: evalValue,
+          originalValue: item.value,
+          originalUnit: item.unit,
+          convertedFrom,
+          unitMismatch,
           unit: displayUnit,
           low,
           high,
           rangeDisplay: rangeText,
           rangeSource,
+          provenanceLabel,
+          provenanceLabelHi,
           status,
           isVeryAbnormal,
           markerPct,
@@ -3057,22 +3225,10 @@ GENERATION RULES:
       const questions = [];
       const outOfRange = results.filter(r => r.status === "above" || r.status === "below");
       const veryAbnormal = results.filter(r => r.isVeryAbnormal);
-
-      if (veryAbnormal.length > 0) {
-        const names = veryAbnormal.map(r => r.displayName).join(", ");
-        questions.push({
-          en: `My report shows a notably out-of-range result for ${names}. How soon should we review this together, and do I need a repeat test to confirm it?`,
-          hi: `मेरी रिपोर्ट में ${names} सामान्य सीमा से काफी अलग है। हमें इस पर कितनी जल्दी बात करनी चाहिए और क्या पुष्टि के लिए दोबारा टेस्ट कराना होगा?`
-        });
-      }
+      const unknownRangeItems = results.filter(r => r.status === "unknown");
 
       if (outOfRange.length > 0) {
-        questions.push({
-          en: "Are any of my out-of-range values something to recheck, and when would be the right time to repeat them?",
-          hi: "क्या सीमा से बाहर आए किसी मान को दोबारा जाँचने की ज़रूरत है, और इसे कब दोहराना सही रहेगा?"
-        });
-
-        // Add up to 4 test-specific neutral questions from out-of-range items
+        // Put prioritized out-of-range test-specific questions FIRST so the first question always names the out-of-range test
         const prioritized = [
           ...veryAbnormal,
           ...outOfRange.filter(r => !r.isVeryAbnormal)
@@ -3100,19 +3256,39 @@ GENERATION RULES:
           }
         }
 
+        if (veryAbnormal.length > 0) {
+          const names = veryAbnormal.map(r => r.displayName).join(", ");
+          questions.push({
+            en: `My report shows a notably out-of-range result for ${names}. How soon should we review this together, and do I need a repeat test to confirm it?`,
+            hi: `मेरी रिपोर्ट में ${names} सामान्य सीमा से काफी अलग है। हमें इस पर कितनी जल्दी बात करनी चाहिए और क्या पुष्टि के लिए दोबारा टेस्ट कराना होगा?`
+          });
+        }
+
         questions.push({
-          en: "Could fasting time, hydration, recent illness, or any medicines/supplements I take have affected these readings?",
+          en: "Are any of my out-of-range values something to recheck, and when would be the right time to repeat them?",
+          hi: "क्या सीमा से बाहर आए किसी मान को दोबारा जाँचने की ज़रूरत है, और इसे कब दोहराना सही रहेगा?"
+        });
+
+        questions.push({
+          en: "Could fasting time, hydration, recent illness, or any regular prescriptions or supplements have affected these readings?",
           hi: "क्या खाली पेट रहने के समय, पानी की मात्रा, हाल की किसी तबीयत या मेरी चल रही दवाइयों/सप्लीमेंट्स का इन नतीजों पर असर हो सकता है?"
         });
 
         questions.push({
-          en: "Looking at my age, symptoms, and past reports, are there everyday habits or follow-up steps we should focus on before my next visit?",
-          hi: "मेरी उम्र, लक्षणों और पुरानी रिपोर्ट्स को देखते हुए अगली विज़िट से पहले किन दैनिक आदतों या अगले कदमों पर ध्यान देना चाहिए?"
+          en: "Looking at my age, symptoms, and past reports, are there everyday habits or follow-up tests to discuss before my next visit?",
+          hi: "मेरी उम्र, लक्षणों और पुरानी रिपोर्ट्स को देखते हुए अगली विज़िट से पहले किन दैनिक आदतों या अगले टेस्ट पर चर्चा करनी चाहिए?"
         });
       } else {
+        if (unknownRangeItems.length > 0) {
+          const names = unknownRangeItems.map(r => r.displayName).join(", ");
+          questions.push({
+            en: `My report includes ${names} without a matching reference range here. What reference range applies to me for this test?`,
+            hi: `मेरी रिपोर्ट में ${names} के लिए रेफरेंस रेंज उपलब्ध नहीं थी। मेरे लिए इस टेस्ट की सामान्य सीमा क्या है?`
+          });
+        }
         questions.push({
-          en: "All the values entered appear within the listed reference ranges. Considering my age and how I feel, is anything else worth discussing today?",
-          hi: "दर्ज किए गए सभी मान दी गई सामान्य सीमा में दिखते हैं। मेरी उम्र और सेहत के अनुसार क्या आज किसी और बात पर ध्यान देना ज़रूरी है?"
+          en: "All the values compared appear within the listed reference ranges. Considering my age and how I feel, is anything else worth discussing today?",
+          hi: "तुलना किए गए सभी मान दी गई सामान्य सीमा में दिखते हैं। मेरी उम्र और सेहत के अनुसार क्या आज किसी और बात पर ध्यान देना ज़रूरी है?"
         });
         questions.push({
           en: "How often should I repeat these routine blood tests to keep track of my personal baseline?",
@@ -3143,14 +3319,25 @@ GENERATION RULES:
       return `<span class="badge badge-unknown">&#8226; <span class="en-text">RANGE NEEDED</span><span class="en-text hi-sep"> / </span><span class="hi-text">रेंज दर्ज नहीं</span></span>`;
     }
 
-    function getProvenanceHtml(source) {
-      if (source === "user") {
-        return `<span class="provenance-tag prov-user"><span class="en-text">Range: from your report</span><span class="en-text hi-sep"> / </span><span class="hi-text">आपकी रिपोर्ट से</span></span>`;
-      }
-      if (source === "common") {
-        return `<span class="provenance-tag prov-common"><span class="en-text">Range: common range used</span><span class="en-text hi-sep"> / </span><span class="hi-text">सामान्य रेंज उपयोग</span></span>`;
-      }
-      return `<span class="provenance-tag prov-none"><span class="en-text">Range: not provided</span><span class="en-text hi-sep"> / </span><span class="hi-text">रेंज उपलब्ध नहीं</span></span>`;
+    function getProvenanceHtml(r) {
+      const source = typeof r === "string" ? r : r.rangeSource;
+      const enText = typeof r === "object" && r.provenanceLabel
+        ? r.provenanceLabel
+        : source === "user"
+          ? "Range: from your report"
+          : source === "common"
+            ? "Range: common range used"
+            : "Range: not provided";
+      const hiText = typeof r === "object" && r.provenanceLabelHi
+        ? r.provenanceLabelHi
+        : source === "user"
+          ? "आपकी रिपोर्ट से"
+          : source === "common"
+            ? "सामान्य रेंज उपयोग"
+            : "रेंज उपलब्ध नहीं";
+
+      const cls = source === "user" ? "prov-user" : source === "common" ? "prov-common" : "prov-none";
+      return `<span class="provenance-tag ${cls}"><span class="en-text">${escapeHtml(enText)}</span><span class="en-text hi-sep"> / </span><span class="hi-text">${escapeHtml(hiText)}</span></span>`;
     }
 
     function renderResults(results, questions) {
@@ -3214,11 +3401,14 @@ GENERATION RULES:
             <strong>${escapeHtml(r.displayName)}</strong>
             ${r.rawName.toLowerCase() !== r.displayName.toLowerCase() ? `<div style="font-size:0.78rem;color:var(--slate-500);">Input: ${escapeHtml(r.rawName)}</div>` : ""}
           </td>
-          <td class="val-strong">${escapeHtml(formatNum(r.value))}</td>
+          <td class="val-strong">
+            ${escapeHtml(formatNum(r.value))}
+            ${r.convertedFrom ? `<div style="font-size:0.75rem;font-weight:600;color:var(--slate-500);">from ${escapeHtml(r.convertedFrom)}</div>` : ""}
+          </td>
           <td>${escapeHtml(r.unit || "—")}</td>
           <td>
             <div>${escapeHtml(r.rangeDisplay)}</div>
-            <div>${getProvenanceHtml(r.rangeSource)}</div>
+            <div>${getProvenanceHtml(r)}</div>
           </td>
           <td>
             ${getStatusBadgeHtml(r.status)}
@@ -3240,13 +3430,13 @@ GENERATION RULES:
               </h3>
               <div class="test-meta">
                 <span class="cat-tag">${escapeHtml(r.category)}</span>
-                ${getProvenanceHtml(r.rangeSource)}
+                ${getProvenanceHtml(r)}
                 ${getStatusBadgeHtml(r.status)}
               </div>
             </div>
             <div class="test-reading">
               <div class="test-reading-val">${escapeHtml(formatNum(r.value))} <span style="font-size:0.86rem;font-weight:600;color:var(--slate-600);">${escapeHtml(r.unit)}</span></div>
-              <div class="test-reading-range">Ref: ${escapeHtml(r.rangeDisplay)} ${escapeHtml(r.unit)}</div>
+              <div class="test-reading-range">Ref: ${escapeHtml(r.rangeDisplay)} ${r.status !== "unknown" ? escapeHtml(r.unit) : ""}</div>
             </div>
           </div>
 
@@ -3521,17 +3711,15 @@ Vitamin D            34.0       ng/mL     30 - 100`;
       lines.push("----------------------------------------------------------------");
       results.forEach(r => {
         const statusLabel = r.status === "in-range" ? "IN RANGE" : r.status === "above" ? "ABOVE RANGE" : r.status === "below" ? "BELOW RANGE" : "RANGE NEEDED";
-        const srcLabel = r.rangeSource === "user" ? "Range: from your report" : r.rangeSource === "common" ? "Range: common range used" : "Range: not provided";
-        lines.push(`- ${r.displayName}: ${formatNum(r.value)} ${r.unit} | Ref: ${r.rangeDisplay} (${srcLabel}) | Status: ${statusLabel}${r.isVeryAbnormal ? " [DISCUSS WITH DOCTOR PROMPTLY]" : ""}`);
+        lines.push(`- ${r.displayName}: ${formatNum(r.value)} ${r.unit} | Ref: ${r.rangeDisplay} (${r.provenanceLabel}) | Status: ${statusLabel}${r.isVeryAbnormal ? " [DISCUSS WITH DOCTOR PROMPTLY]" : ""}`);
       });
 
       lines.push("");
       lines.push("2. PLAIN-LANGUAGE EXPLANATIONS");
       lines.push("----------------------------------------------------------------");
       results.forEach((r, idx) => {
-        const srcLabel = r.rangeSource === "user" ? "Range: from your report" : r.rangeSource === "common" ? "Range: common range used" : "Range: not provided";
         lines.push(`${idx + 1}) ${r.displayName} (${r.hiName})`);
-        lines.push(`   Your Value: ${formatNum(r.value)} ${r.unit} | Reference Range: ${r.rangeDisplay} (${srcLabel})`);
+        lines.push(`   Your Value: ${formatNum(r.value)} ${r.unit} | Reference Range: ${r.rangeDisplay} (${r.provenanceLabel})`);
         if (r.isVeryAbnormal) {
           lines.push("   *** Please discuss this result with your doctor promptly / Kripya is result par apne doctor se turant baat karein ***");
         }

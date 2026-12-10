@@ -20,7 +20,7 @@
 
 ## What Changed in This Version (Patched Build)
 
-Four targeted reliability, usability, and safety patches were applied to the final submission build:
+Targeted reliability, safety, and automated testing updates applied to the final submission build:
 
 1. **Indian Digit-Grouping Fix (`1,80,000` → `180000`):** Normalized commas sitting between digits across pasted values, reference ranges, and CSV inputs so both Indian lakh grouping (`1,80,000`, `1,50,000 - 4,50,000`) and Western grouping (`180,000`) parse cleanly while preserving `×10³` and `lakh/µL` scale handling.
 2. **In-Browser `.txt` / `.csv` File Upload:** Added a local `Upload report file / File upload karein — .txt ya .csv` control powered by `FileReader` (100% in-browser, zero server upload). `.txt` files load into Paste Text; `.csv` files (`test,value,unit,low,high`) load into Manual Entry rows with header skipping, blank-line filtering, status feedback, and rejection of unsupported file types.
@@ -28,6 +28,9 @@ Four targeted reliability, usability, and safety patches were applied to the fin
 4. **Critical-Value Red Banner & Visible Delete Confirmation:**
    - Added a prominent red alert banner **above the results (before the summary table)** whenever normalized readings hit critical thresholds (`Hb < 7 g/dL`, `Platelets < 50,000 /cumm`, `Fasting or Random Glucose/Sugar > 300 mg/dL`, `Potassium > 6 mmol/L or mEq/L`, `Creatinine > 3 mg/dL`), listing affected tests with the exact non-diagnostic escalation wording: *"Please discuss this result with your doctor promptly / Kripya is result par apne doctor se turant baat karein"*.
    - Added visible inline confirmation banners (`Your data has been deleted. / Aapka data delete kar diya gaya hai.`) in the Privacy section and near the Results area after clicking `Delete my data`, while also resetting the file input and upload status.
+5. **Unit-Mismatch Guard & Automated Test Suite (26 Cases):**
+   - Added a strict unit-mismatch guard so common reference ranges are never applied blindly when a reported unit differs from the knowledge-base unit without a user-supplied range (`Hb` in `g/L` converts safely `÷10 → g/dL` and `Glucose` in `mmol/L` converts `×18 → mg/dL` with conversion provenance; unknown unit mismatches are labeled `RANGE NEEDED` / `unknown`).
+   - Added a zero-dependency Node.js automated test suite (`tests/parser.test.js` + `package.json`) with **26 prototype-safe test cases** covering Indian/Western digit grouping, unit-mismatch conversions, single-sided and boundary ranges, duplicate lines, critical thresholds, CSV parsing, and doctor-question safety wording.
 
 ---
 
@@ -48,9 +51,10 @@ Millions of Indian patients and family caregivers receive lab blood reports pack
   - **Paste-Text Parsing:** Paste multi-line lab report text in common Indian formats (`12.0 - 16.0`, `< 200`, `> 40`, Indian lakh grouping like `1,80,000` and `1,50,000 - 4,50,000`, tab/pipe/space-aligned). Automatically extracts test name, numeric value, unit, and printed reference range while handling names containing numbers (`HbA1c`, `Vitamin B12`, `25-OH Vitamin D`).
   - **Structured Manual Entry:** Dynamic table with **Test Name / Value / Unit / Range Low / Range High**, autocomplete for known tests, automatic unit suggestions, **Add Row**, and **Remove Row** buttons.
   - **One-Click Sample Report:** Pre-fills realistic CBC + Lipid + Glucose + Thyroid/Vitamin data (including Indian digit grouping) in both modes for instant demonstration.
-- **User-Supplied vs. Common Reference Range Provenance**
+- **User-Supplied vs. Common Reference Range Provenance & Unit-Mismatch Guard**
   - Always prioritizes the reference range printed on the user's own lab report and labels it **`Range: from your report`**.
   - Falls back to common adult reference ranges when omitted and labels it **`Range: common range used`** (with unit-scale alignment for markers like Platelets in `lakh/µL` vs `/cumm` and WBC in `×10³/µL` vs `/cumm`).
+  - **Unit-Mismatch Guard:** Never applies a common range blindly when the reported unit does not match the knowledge-base unit and no user range is provided — known SI pairs (`Hb` in `g/L`, `Glucose` in `mmol/L`) are converted safely (`÷10 → g/dL`, `×18 → mg/dL`) with conversion provenance, while unknown unit mismatches are labeled **`RANGE NEEDED`** (`unknown`).
 - **Prominent Critical-Value Red Banner**
   - When a reading crosses normalized critical thresholds (`Hb < 7 g/dL`, `Platelets < 50,000 /cumm`, `Fasting/Random Glucose > 300 mg/dL`, `Potassium > 6 mmol/L or mEq/L`, `Creatinine > 3 mg/dL`), displays a high-visibility red alert banner above the summary table listing affected tests with *"Please discuss this result with your doctor promptly / Kripya is result par apne doctor se turant baat karein"*.
 - **Scannable Summary Table & Visual Range Bars**
@@ -61,7 +65,7 @@ Millions of Indian patients and family caregivers receive lab blood reports pack
   - Explains what each test checks and what the reading means in plain English and accessible Hindi.
   - Covers **24+ core blood markers** out of the box and provides a helpful generic reading guide for any unrecognized test — never dead-ending on unfamiliar lab lines.
 - **Neutral "Questions to Ask Your Doctor" Generator**
-  - Dynamically creates a calm, practical list of consultation questions anchored to the user's out-of-range markers (recheck timing, personal baseline, fasting/hydration/medication context), with a one-click **Copy Questions** button.
+  - Dynamically creates a calm, practical list of consultation questions anchored to the user's out-of-range markers (recheck timing, personal baseline, fasting/hydration/prescription context), with a one-click **Copy Questions** button.
 - **Privacy-First Architecture & Instant Data Deletion**
   - Dedicated Privacy section explaining in plain words that all parsing, file reading, and explanation happens locally inside the browser with zero server uploads or tracking.
   - Prominent **`Delete my data / Mera data delete karein`** button accessible across the app that immediately wipes all inputs, uploaded file selections/status, manual rows, comparison boxes, generated outputs, active speech playback, and any browser storage — showing a visible confirmation (`Your data has been deleted. / Aapka data delete kar diya gaya hai.`) in the Privacy section and near the Results area.
@@ -113,7 +117,7 @@ SehatSaathi enforces strict clinical-communication guardrails across both its pr
 
 - **CSV Column Schema:** Uploaded `.csv` files must use the 5-column order `test,value,unit,low,high` (optional header row is auto-skipped, blank lines are ignored, and `low`/`high` may be left blank to fall back to common ranges). Other file types (such as `.pdf` or images) are rejected with a clear message since this offline MVP does not run OCR.
 - **Indian & Western Digit Grouping:** Commas between digits are stripped during parsing in paste text, reference ranges, and CSV imports (`1,80,000` and `180,000` both normalize to `180000` for range math and display in the summary table).
-- **Unit & Scale Matching:** Built-in fallback ranges automatically align for common Indian unit scales (`lakh/µL` vs `/cumm` vs `×10³/µL` for Platelets; `×10³/µL` vs `/cumm` for WBC), and critical thresholds normalize common unit variants (`g/L` vs `g/dL`, `mmol/L` vs `mg/dL`, `µmol/L` vs `mg/dL`). Always prefer entering the exact reference range printed on your lab sheet.
+- **Unit & Scale Matching:** Built-in fallback ranges automatically align for common Indian unit scales (`lakh/µL` vs `/cumm` vs `×10³/µL` for Platelets; `×10³/µL` vs `/cumm` for WBC), convert known SI unit pairs (`Hb` `g/L → g/dL`, `Glucose` `mmol/L → mg/dL`), and mark unrecognized unit mismatches as `RANGE NEEDED` rather than misclassifying them. Always prefer entering the exact reference range printed on your lab sheet.
 - **Browser Text-to-Speech:** Read Aloud uses `window.speechSynthesis`; Hindi (`hi-IN`) and Indian English (`en-IN`) voice quality depends on the voices installed on the user's operating system/browser.
 
 ---
@@ -201,20 +205,24 @@ GENERATION RULES:
 
 ## Technical Notes
 
-- **Single Self-Contained File:** Everything (HTML5, responsive mobile-first CSS, print CSS, `FileReader` `.txt`/`.csv` loader, Indian-digit-normalized parser, bilingual knowledge base, critical-value detector, comparison engine, clipboard copy, TTS controller, and Prompt Lab) lives inside one `index.html` file.
+- **Single Self-Contained File:** Everything (HTML5, responsive mobile-first CSS, print CSS, `FileReader` `.txt`/`.csv` loader, Indian-digit-normalized parser, unit-mismatch guard, bilingual knowledge base, critical-value detector, comparison engine, clipboard copy, TTS controller, and Prompt Lab) lives inside one `index.html` file.
 - **Zero Dependencies / Zero Build Step:** No Node.js, no bundlers, no external CDN fonts or scripts, no backend server, and no API keys required.
 - **Fully Offline After Load:** Works seamlessly in low-connectivity or airplane-mode environments once opened in any modern desktop or mobile browser.
 - **Privacy by Construction:** Zero network requests, zero cookies, zero analytics, and explicit state-clearing via `Delete my data / Mera data delete karein`.
 
 ---
 
-## How to Run & Deploy
+## How to Run, Test & Deploy
 
 ### Run Locally (Instant)
 
 1. Download or clone the repository containing `index.html`.
 2. Double-click `index.html` to open it directly in Chrome, Edge, Safari, or Firefox — no local server or setup needed.
 3. Click **Load Sample Report** (or upload a `.txt`/`.csv` file) and then **Explain My Report** to test the full flow immediately.
+
+### Run Automated Tests (26 Cases)
+
+Run tests: `node tests/parser.test.js` (zero dependencies; or `npm test`) — executes all 26 test cases directly against the embedded script in `index.html`.
 
 ### Deploy to Netlify (Drag-and-Drop — 30 Seconds)
 
@@ -224,7 +232,7 @@ GENERATION RULES:
 
 ### Deploy to Vercel (Zero Config)
 
-1. Push `index.html` and `README.md` to a GitHub repository (or run `npx vercel` inside the project folder).
+1. Push `index.html`, `README.md`, `package.json`, and `tests/parser.test.js` to a GitHub repository (or run `npx vercel` inside the project folder).
 2. Import the repository in [vercel.com/new](https://vercel.com/new).
 3. Leave **Framework Preset** as `Other` and **Build Command** empty, then click **Deploy**.
 

@@ -1,0 +1,9 @@
+{
+  "name": "sehatsaathi-blood-report-explainer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SehatSaathi — Bilingual offline blood test report explainer (PromptWars x 7Blocks)",
+  "scripts": {
+    "test": "node tests/parser.test.js"
+  }
+}
