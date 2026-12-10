@@ -1,0 +1,3893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SehatSaathi — Understand Your Health Report | AI-Powered Medical Report Explainer</title>
+  <meta name="description" content="SehatSaathi helps Indian families understand basic blood test reports in plain Hindi and English. 100% offline, private, and safety-first." />
+  <style>
+    :root {
+      --teal-900: #114b46;
+      --teal-800: #0f5f58;
+      --teal-700: #0f766e;
+      --teal-600: #0d9488;
+      --teal-100: #ccfbf1;
+      --teal-50: #f0fdfa;
+
+      --saffron-700: #b45309;
+      --saffron-600: #d97706;
+      --saffron-500: #e67e22;
+      --saffron-100: #ffedd5;
+      --saffron-50: #fff7ed;
+
+      --green-bg: #ecfdf5;
+      --green-text: #065f46;
+      --green-border: #10b981;
+
+      --amber-bg: #fffbeb;
+      --amber-text: #92400e;
+      --amber-border: #f59e0b;
+
+      --red-bg: #fef2f2;
+      --red-text: #991b1b;
+      --red-border: #ef4444;
+
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --bg-warm: #faf8f4;
+      --white: #ffffff;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", "Kohinoor Devanagari", "Mangal", Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-warm);
+      color: var(--slate-800);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .site-header {
+      background: linear-gradient(135deg, var(--teal-900) 0%, var(--teal-700) 68%, #166a63 100%);
+      color: var(--white);
+      border-bottom: 4px solid var(--saffron-500);
+      padding: 18px 16px 22px;
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 237, 213, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--saffron-500);
+      color: var(--white);
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      margin: 3px 0 0;
+      font-size: 0.92rem;
+      color: #d9f3ef;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #e6fffa;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-btn.active {
+      background: var(--white);
+      color: var(--teal-900);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .offline-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 11px;
+      border-radius: 999px;
+      color: #f0fdfa;
+    }
+
+    .dot-green {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      display: inline-block;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 16px 56px;
+    }
+
+    /* Safety Disclaimer Banner */
+    .disclaimer-banner {
+      background: var(--saffron-50);
+      border: 1.5px solid #f59e0b;
+      border-left: 6px solid var(--saffron-600);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      color: #78350f;
+    }
+
+    .disclaimer-icon {
+      font-size: 1.25rem;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .disclaimer-text strong {
+      color: #7c2d12;
+    }
+
+    .disclaimer-text p {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    /* Critical-Value Prominent Red Banner */
+    .critical-banner {
+      display: none;
+      background: #fef2f2;
+      border: 2px solid #dc2626;
+      border-left: 7px solid #b91c1c;
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      margin-bottom: 18px;
+      color: #7f1d1d;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.14);
+    }
+
+    .critical-banner.show {
+      display: block;
+    }
+
+    .critical-banner-title {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #991b1b;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .critical-banner-list {
+      margin: 0;
+      padding-left: 22px;
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: #7f1d1d;
+    }
+
+    .critical-banner-list li {
+      margin-bottom: 4px;
+    }
+
+    /* Delete Confirmation Banner (Inline in Privacy & near Results) */
+    .delete-confirm-box {
+      display: none;
+      background: var(--green-bg);
+      border: 1.5px solid var(--green-border);
+      border-left: 6px solid var(--green-text);
+      color: var(--green-text);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .delete-confirm-box.show {
+      display: flex;
+    }
+
+    /* Primary Section Nav */
+    .main-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: var(--white);
+      padding: 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-tab {
+      flex: 1 1 170px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--slate-700);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      background: var(--teal-50);
+      color: var(--teal-800);
+    }
+
+    .nav-tab.active {
+      background: var(--teal-700);
+      color: var(--white);
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.22);
+    }
+
+    .section-panel {
+      display: none;
+    }
+
+    .section-panel.active {
+      display: block;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--teal-900);
+    }
+
+    .card-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--slate-600);
+    }
+
+    /* File Upload Bar */
+    .upload-box {
+      background: var(--teal-50);
+      border: 1.5px dashed var(--teal-600);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .upload-box-info {
+      flex: 1 1 260px;
+    }
+
+    .upload-box-label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--teal-900);
+      margin-bottom: 3px;
+    }
+
+    .upload-box-hint {
+      margin: 0;
+      font-size: 0.81rem;
+      color: var(--slate-600);
+    }
+
+    .upload-box-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .upload-file-input {
+      font-family: inherit;
+      font-size: 0.84rem;
+      color: var(--slate-700);
+      max-width: 260px;
+      background: var(--white);
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+
+    .upload-status {
+      display: none;
+      width: 100%;
+      margin-top: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 6px;
+    }
+
+    .upload-status.show {
+      display: block;
+    }
+
+    .upload-status.ok {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid var(--green-border);
+    }
+
+    .upload-status.err {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid var(--red-border);
+    }
+
+    /* Mode Switcher */
+    .mode-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--slate-100);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--slate-700);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-tab.active {
+      background: var(--white);
+      color: var(--teal-800);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .input-mode-panel {
+      display: none;
+    }
+
+    .input-mode-panel.active {
+      display: block;
+    }
+
+    /* Form elements */
+    label.field-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--slate-700);
+      margin-bottom: 6px;
+    }
+
+    textarea,
+    input[type="text"],
+    input[type="number"],
+    input[type="date"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--slate-900);
+      background: #fcfcfb;
+      border: 1.5px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    textarea:focus,
+    input:focus {
+      outline: none;
+      border-color: var(--teal-600);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+      background: var(--white);
+    }
+
+    textarea.report-textarea {
+      min-height: 195px;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    .helper-hint {
+      font-size: 0.82rem;
+      color: var(--slate-500);
+      margin: 6px 0 0;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s, border-color 0.15s;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--teal-700);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background: var(--teal-800);
+    }
+
+    .btn-saffron {
+      background: var(--saffron-500);
+      color: var(--white);
+    }
+
+    .btn-saffron:hover {
+      background: var(--saffron-600);
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--teal-800);
+      border-color: var(--teal-600);
+    }
+
+    .btn-outline:hover {
+      background: var(--teal-50);
+    }
+
+    .btn-ghost {
+      background: var(--slate-100);
+      color: var(--slate-700);
+      border-color: var(--slate-200);
+    }
+
+    .btn-ghost:hover {
+      background: var(--slate-200);
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: var(--white);
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .btn-sm {
+      font-size: 0.82rem;
+      padding: 7px 11px;
+    }
+
+    /* Manual Entry Table */
+    .manual-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+    }
+
+    .manual-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+
+    .manual-table th {
+      background: var(--teal-50);
+      color: var(--teal-900);
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1.5px solid var(--slate-200);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .manual-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--slate-100);
+      vertical-align: middle;
+    }
+
+    .manual-table input {
+      padding: 8px 9px;
+      font-size: 0.88rem;
+    }
+
+    .remove-row-btn {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .remove-row-btn:hover {
+      background: #fee2e2;
+    }
+
+    /* Toast / Confirmation Banner */
+    .toast-banner {
+      display: none;
+      background: var(--green-bg);
+      border: 1.5px solid var(--green-border);
+      color: var(--green-text);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toast-banner.show {
+      display: flex;
+    }
+
+    .toast-banner.error {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    /* Results Area */
+    .results-section {
+      display: none;
+    }
+
+    .results-section.visible {
+      display: block;
+    }
+
+    .results-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--teal-50);
+      border: 1px solid var(--teal-100);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      margin-top: 4px;
+    }
+
+    .stat-green .stat-num { color: var(--green-text); }
+    .stat-amber .stat-num { color: var(--amber-text); }
+    .stat-red .stat-num { color: var(--red-text); }
+    .stat-teal .stat-num { color: var(--teal-800); }
+
+    /* Summary Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      font-size: 0.92rem;
+    }
+
+    .summary-table th {
+      background: var(--teal-900);
+      color: var(--white);
+      text-align: left;
+      padding: 11px 12px;
+      font-size: 0.82rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .summary-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--slate-200);
+      vertical-align: middle;
+    }
+
+    .summary-table tbody tr:nth-child(even) {
+      background: #fafaf9;
+    }
+
+    .val-strong {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--slate-900);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .badge-in-range {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid var(--green-border);
+    }
+
+    .badge-above {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+
+    .badge-below {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid var(--red-border);
+    }
+
+    .badge-unknown {
+      background: var(--slate-100);
+      color: var(--slate-700);
+      border: 1px solid var(--slate-300);
+    }
+
+    .provenance-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-top: 4px;
+    }
+
+    .prov-user {
+      background: #e0f2fe;
+      color: #075985;
+      border: 1px solid #bae6fd;
+    }
+
+    .prov-common {
+      background: var(--saffron-100);
+      color: #9a3412;
+      border: 1px solid #fed7aa;
+    }
+
+    .prov-none {
+      background: var(--slate-100);
+      color: var(--slate-600);
+      border: 1px solid var(--slate-300);
+    }
+
+    /* Explanation Cards */
+    .explanation-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .test-card {
+      background: var(--white);
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      transition: box-shadow 0.15s;
+    }
+
+    .test-card.status-in-range { border-left: 5px solid var(--green-border); }
+    .test-card.status-above { border-left: 5px solid var(--amber-border); }
+    .test-card.status-below { border-left: 5px solid var(--red-border); }
+    .test-card.status-unknown { border-left: 5px solid var(--slate-300); }
+
+    .test-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--slate-100);
+    }
+
+    .test-name-block h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      color: var(--slate-900);
+    }
+
+    .test-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+      align-items: center;
+    }
+
+    .cat-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--teal-50);
+      color: var(--teal-800);
+      border: 1px solid var(--teal-100);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .test-reading {
+      text-align: right;
+    }
+
+    .test-reading-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .test-reading-range {
+      font-size: 0.8rem;
+      color: var(--slate-600);
+      margin-top: 2px;
+    }
+
+    /* Visual Range Bar */
+    .range-viz {
+      margin: 10px 0 12px;
+    }
+
+    .range-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fecaca 0%, #fecaca 24%, #bbf7d0 24%, #bbf7d0 76%, #fde68a 76%, #fde68a 100%);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .range-marker {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--slate-900);
+      border: 2.5px solid var(--white);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--slate-500);
+      margin-top: 4px;
+    }
+
+    .prompt-doctor-alert {
+      background: #fef2f2;
+      border: 1.5px solid #ef4444;
+      color: #991b1b;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .exp-block {
+      margin-top: 8px;
+      font-size: 0.92rem;
+      color: var(--slate-700);
+    }
+
+    .exp-block strong {
+      color: var(--teal-900);
+    }
+
+    .hi-line {
+      color: #334155;
+      margin-top: 3px;
+    }
+
+    .lang-en-only .hi-text { display: none !important; }
+    .lang-hi-only .en-text { display: none !important; }
+
+    /* Doctor Questions List */
+    .questions-list {
+      margin: 10px 0 0;
+      padding-left: 20px;
+    }
+
+    .questions-list li {
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      background: var(--teal-50);
+      border: 1px solid var(--teal-100);
+      border-radius: var(--radius-sm);
+      color: var(--slate-800);
+      list-style-position: outside;
+    }
+
+    /* Compare Section */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .compare-box {
+      background: #fafaf9;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .trend-up {
+      color: #b45309;
+      font-weight: 800;
+    }
+
+    .trend-down {
+      color: #0f766e;
+      font-weight: 800;
+    }
+
+    .trend-same {
+      color: var(--slate-600);
+      font-weight: 700;
+    }
+
+    /* Prompt Lab */
+    .prompt-card {
+      background: var(--white);
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .prompt-card-head {
+      background: linear-gradient(90deg, var(--teal-50), var(--saffron-50));
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .prompt-card-head h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--teal-900);
+    }
+
+    .prompt-card-head p {
+      margin: 3px 0 0;
+      font-size: 0.84rem;
+      color: var(--slate-600);
+    }
+
+    .prompt-pre {
+      margin: 0;
+      padding: 16px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Privacy Card */
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .privacy-pillar {
+      background: var(--teal-50);
+      border: 1px solid var(--teal-100);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .privacy-pillar h4 {
+      margin: 0 0 6px;
+      color: var(--teal-900);
+      font-size: 0.96rem;
+    }
+
+    .privacy-pillar p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--slate-700);
+    }
+
+    .danger-zone {
+      background: var(--red-bg);
+      border: 1.5px solid #fca5a5;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--slate-200);
+      background: var(--white);
+      padding: 20px 16px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--slate-600);
+    }
+
+    .site-footer strong {
+      color: var(--teal-900);
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+        font-size: 11pt;
+      }
+
+      .site-header,
+      .main-nav,
+      #input-card,
+      .results-toolbar,
+      #compare-section,
+      #prompt-lab-section,
+      #privacy-section,
+      .delete-confirm-box,
+      .no-print,
+      .site-footer .no-print {
+        display: none !important;
+      }
+
+      #explainer-section,
+      #results-section {
+        display: block !important;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .card,
+      .test-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+
+      .print-header {
+        display: block !important;
+        border-bottom: 2px solid #0f766e;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+
+      .disclaimer-banner {
+        border: 1.5px solid #b45309 !important;
+        background: #fff7ed !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .critical-banner,
+      .badge,
+      .prompt-doctor-alert,
+      .summary-table th {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
+    .print-header {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .brand-title {
+        font-size: 1.25rem;
+      }
+      .card {
+        padding: 15px;
+      }
+      .test-reading {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body class="lang-both">
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 24.5C14 24.5 3.5 18 3.5 10.5C3.5 7 6.2 4.5 9.4 4.5C11.4 4.5 13.1 5.5 14 7.1C14.9 5.5 16.6 4.5 18.6 4.5C21.8 4.5 24.5 7 24.5 10.5C24.5 18 14 24.5 14 24.5Z" stroke="#FFEDD5" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M7.5 13.5H11L12.7 10L15.1 17L16.9 13.5H20.5" stroke="#F59E0B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">
+            SehatSaathi
+            <span class="brand-pill">Blood Report Explainer</span>
+          </h1>
+          <p class="brand-sub">
+            <span class="en-text">Understand Your Health Report in plain language</span>
+            <span class="en-text hi-sep"> &bull; </span>
+            <span class="hi-text">अपनी ब्लड रिपोर्ट आसान भाषा में समझें</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="lang-toggle" role="group" aria-label="Language toggle">
+          <button type="button" class="lang-btn active" data-lang="both">EN + हिन्दी</button>
+          <button type="button" class="lang-btn" data-lang="en">English</button>
+          <button type="button" class="lang-btn" data-lang="hi">हिन्दी</button>
+        </div>
+        <span class="offline-badge" title="Works offline inside your browser with zero server uploads">
+          <span class="dot-green"></span>
+          <span>100% Offline &amp; Local</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Print-only header -->
+    <div class="print-header">
+      <h1 style="margin:0;color:#114b46;font-size:18pt;">SehatSaathi — Blood Test Report Explanation</h1>
+      <p style="margin:4px 0 0;color:#475569;font-size:10pt;" id="print-timestamp"></p>
+    </div>
+
+    <!-- Top Persistent Safety Disclaimer -->
+    <div class="disclaimer-banner" role="note" aria-label="Medical disclaimer">
+      <div class="disclaimer-icon" aria-hidden="true">&#9888;&#65039;</div>
+      <div class="disclaimer-text">
+        <p>
+          <span class="en-text"><strong>Important Notice:</strong> This is information only, not a diagnosis and not a substitute for a doctor. SehatSaathi does not diagnose diseases, prescribe medicines, or recommend treatments.</span>
+          <span class="hi-text" style="display:block;margin-top:3px;"><strong>महत्वपूर्ण सूचना:</strong> Yeh sirf jaankari hai, doctor ki salah ka vikalp nahi hai. SehatSaathi kisi bimari ki diagnosis nahi karta aur na hi koi dawai ya ilaaj batata hai.</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Global Toast / Confirmation -->
+    <div id="global-toast" class="toast-banner" role="status" aria-live="polite">
+      <span id="toast-message"></span>
+      <button type="button" class="btn btn-sm btn-ghost" onclick="hideToast()">OK</button>
+    </div>
+
+    <!-- Main Navigation -->
+    <nav class="main-nav" role="tablist" aria-label="Main sections">
+      <button type="button" class="nav-tab active" role="tab" aria-selected="true" data-target="explainer-section">
+        <span>&#129656;</span>
+        <span>
+          <span class="en-text">Explain Report</span>
+          <span class="en-text hi-sep"> / </span>
+          <span class="hi-text">रिपोर्ट समझें</span>
+        </span>
+      </button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" data-target="compare-section">
+        <span>&#128200;</span>
+        <span>
+          <span class="en-text">Compare Reports</span>
+          <span class="en-text hi-sep"> / </span>
+          <span class="hi-text">दो रिपोर्ट तुलना</span>
+        </span>
+      </button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" data-target="prompt-lab-section">
+        <span>&#129504;</span>
+        <span>
+          <span class="en-text">Prompt Lab</span>
+          <span class="en-text hi-sep"> / </span>
+          <span class="hi-text">प्रॉम्प्ट लैब</span>
+        </span>
+      </button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" data-target="privacy-section">
+        <span>&#128274;</span>
+        <span>
+          <span class="en-text">Privacy &amp; Delete Data</span>
+          <span class="en-text hi-sep"> / </span>
+          <span class="hi-text">गोपनीयता</span>
+        </span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 1: BLOOD REPORT EXPLAINER                         -->
+    <!-- ========================================================= -->
+    <section id="explainer-section" class="section-panel active" role="tabpanel">
+      <div class="card" id="input-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <span class="en-text">Enter Your Basic Blood Test Report</span>
+              <span class="en-text hi-sep"> &bull; </span>
+              <span class="hi-text">अपनी ब्लड टेस्ट रिपोर्ट दर्ज करें</span>
+            </h2>
+            <p class="card-subtitle">
+              <span class="en-text">Upload a .txt/.csv report file, paste text from your lab report, or type values row by row. Your lab's printed reference range is always prioritized when provided.</span>
+              <span class="hi-text" style="display:block;">.txt/.csv फाइल अपलोड करें, लैब रिपोर्ट का टेक्स्ट पेस्ट करें या एक-एक टेस्ट भरें। रिपोर्ट में दी गई रेफरेंस रेंज को हमेशा प्राथमिकता दी जाती है।</span>
+            </p>
+          </div>
+          <button type="button" class="btn btn-saffron" id="load-sample-btn">
+            <span>&#10024;</span>
+            <span>
+              <span class="en-text">Load Sample Report</span>
+              <span class="en-text hi-sep"> / </span>
+              <span class="hi-text">सैंपल रिपोर्ट</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- File Upload Control (.txt or .csv, in-browser only) -->
+        <div class="upload-box">
+          <div class="upload-box-info">
+            <label class="upload-box-label" for="report-file-input">
+              &#128194; Upload report file / File upload karein — .txt ya .csv
+            </label>
+            <p class="upload-box-hint">
+              <span class="en-text">Read locally in your browser (never uploaded to any server). <code>.txt</code> loads into Paste Text; <code>.csv</code> (<code>test,value,unit,low,high</code>) loads into Manual Entry rows.</span>
+              <span class="hi-text" style="display:block;">फाइल केवल आपके ब्राउज़र में पढ़ी जाती है, किसी सर्वर पर अपलोड नहीं होती।</span>
+            </p>
+          </div>
+          <div class="upload-box-controls">
+            <input
+              type="file"
+              id="report-file-input"
+              class="upload-file-input"
+              accept=".txt,.csv,text/plain,text/csv"
+              aria-label="Upload report file (.txt or .csv)"
+            />
+          </div>
+          <div id="upload-status" class="upload-status" role="status" aria-live="polite"></div>
+        </div>
+
+        <!-- Two Input Mode Tabs -->
+        <div class="mode-tabs" role="tablist" aria-label="Input mode">
+          <button type="button" class="mode-tab active" data-mode="paste-mode">
+            &#128203; <span class="en-text">Mode 1: Paste Lab Report Text</span><span class="en-text hi-sep"> / </span><span class="hi-text">टेक्स्ट पेस्ट करें</span>
+          </button>
+          <button type="button" class="mode-tab" data-mode="manual-mode">
+            &#128221; <span class="en-text">Mode 2: Structured Manual Entry</span><span class="en-text hi-sep"> / </span><span class="hi-text">मैन्युअल एंट्री</span>
+          </button>
+        </div>
+
+        <!-- Mode 1: Paste Text -->
+        <div id="paste-mode" class="input-mode-panel active">
+          <label class="field-label" for="paste-report-input">
+            <span class="en-text">Paste blood test lines (Test Name, Value, Unit, Optional Reference Range)</span>
+            <span class="en-text hi-sep"> — </span>
+            <span class="hi-text">लैब रिपोर्ट की लाइनें यहाँ पेस्ट करें</span>
+          </label>
+          <textarea
+            id="paste-report-input"
+            class="report-textarea"
+            placeholder="Example:
+Hemoglobin (Hb)    10.6      g/dL     12.0 - 16.0
+WBC Count          7,400     /cumm    4,000 - 11,000
+Platelet Count     1,80,000  /cumm    1,50,000 - 4,50,000
+Fasting Glucose    118       mg/dL    70 - 99
+HbA1c              6.4       %        4.0 - 5.6
+LDL Cholesterol    148       mg/dL    < 100
+HDL Cholesterol    36        mg/dL    > 40
+TSH                5.6       uIU/mL"
+          ></textarea>
+          <p class="helper-hint">
+            <span class="en-text">Supports common Indian lab formats including Indian lakh grouping (e.g., <code>1,80,000</code>, <code>1,50,000 - 4,50,000</code>, <code>&lt; 200</code>, <code>&gt; 40</code>). If a reference range is missing, SehatSaathi falls back to a common adult range and clearly labels it.</span>
+            <span class="hi-text" style="display:block;">भारतीय लैब फॉर्मेट (जैसे 1,80,000 या 1,50,000 - 4,50,000) समर्थित हैं। अगर किसी टेस्ट की रेफरेंस रेंज नहीं लिखी है, तो ऐप सामान्य (common) रेंज का उपयोग करेगा और साफ तौर पर बताएगा।</span>
+          </p>
+        </div>
+
+        <!-- Mode 2: Manual Structured Entry -->
+        <div id="manual-mode" class="input-mode-panel">
+          <datalist id="known-tests-datalist"></datalist>
+          <div class="manual-table-wrap">
+            <table class="manual-table" aria-label="Manual blood test entry">
+              <thead>
+                <tr>
+                  <th style="width:28%;">Test Name / टेस्ट नाम</th>
+                  <th style="width:15%;">Value / मान</th>
+                  <th style="width:16%;">Unit / इकाई</th>
+                  <th style="width:14%;">Range Low</th>
+                  <th style="width:14%;">Range High</th>
+                  <th style="width:13%;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="manual-rows-body"></tbody>
+            </table>
+          </div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button type="button" class="btn btn-outline btn-sm" id="add-row-btn">
+              + <span class="en-text">Add Row</span><span class="en-text hi-sep"> / </span><span class="hi-text">नई पंक्ति जोड़ें</span>
+            </button>
+            <span class="helper-hint" style="margin:0;">
+              <span class="en-text">Leave Range Low or High blank if your lab only gives one limit (e.g., &lt;200 &rarr; enter 200 in Range High) or to use common ranges.</span>
+              <span class="hi-text">यदि रेंज खाली छोड़ें, तो सामान्य रेंज उपयोग होगी।</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="btn-row" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--slate-100);">
+          <button type="button" class="btn btn-primary" id="explain-btn">
+            <span>&#128269;</span>
+            <span>
+              <span class="en-text">Explain My Report</span>
+              <span class="en-text hi-sep"> / </span>
+              <span class="hi-text">रिपोर्ट समझाएं</span>
+            </span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="clear-inputs-btn">
+            <span>&#129529;</span>
+            <span>
+              <span class="en-text">Clear Inputs</span>
+              <span class="en-text hi-sep"> / </span>
+              <span class="hi-text">साफ करें</span>
+            </span>
+          </button>
+          <button type="button" class="btn btn-danger btn-sm" style="margin-left:auto;" onclick="deleteAllUserData()">
+            <span>&#128465;&#65039;</span>
+            <span>Delete my data / Mera data delete karein</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Delete Confirmation near Results area -->
+      <div id="results-delete-confirm" class="delete-confirm-box" role="status" aria-live="polite">
+        <span>&#9989; Your data has been deleted. / Aapka data delete kar diya gaya hai.</span>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="hideDeleteConfirmations()">OK</button>
+      </div>
+
+      <!-- RESULTS OUTPUT -->
+      <div id="results-section" class="results-section" aria-live="polite">
+        <!-- Output Action Toolbar -->
+        <div class="results-toolbar no-print">
+          <div style="font-weight:800;color:var(--teal-900);font-size:0.95rem;">
+            &#9989; <span class="en-text">Explanation Ready (Processed Locally)</span>
+            <span class="en-text hi-sep"> &bull; </span>
+            <span class="hi-text">विवरण तैयार है</span>
+          </div>
+          <div class="btn-row" style="margin:0;">
+            <button type="button" class="btn btn-outline btn-sm" id="read-aloud-btn">
+              <span id="tts-icon">&#128266;</span>
+              <span id="tts-label">Read Aloud / सुनें</span>
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="copy-summary-btn">
+              &#128203; <span>Copy Summary / Summary copy karein</span>
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="print-pdf-btn">
+              &#128424;&#65039; <span class="en-text">Print &amp; Save as PDF</span>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="download-txt-btn">
+              &#11015;&#65039; <span class="en-text">Download (.txt)</span>
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteAllUserData()">
+              &#128465;&#65039; <span>Delete my data</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Prominent RED Critical-Value Escalation Banner (ABOVE results / before Summary Table) -->
+        <div id="critical-values-banner" class="critical-banner" role="alert" aria-live="assertive">
+          <p class="critical-banner-title">
+            <span aria-hidden="true">&#9888;&#65039;</span>
+            <span>Please discuss this result with your doctor promptly / Kripya is result par apne doctor se turant baat karein</span>
+          </p>
+          <ul class="critical-banner-list" id="critical-values-list"></ul>
+        </div>
+
+        <!-- Output-level Disclaimer (always visible & printed) -->
+        <div class="disclaimer-banner" style="margin-bottom:16px;">
+          <div class="disclaimer-icon" aria-hidden="true">&#129658;</div>
+          <div class="disclaimer-text">
+            <p>
+              <strong>This is information only, not a diagnosis and not a substitute for a doctor. / Yeh sirf jaankari hai, doctor ki salah ka vikalp nahi hai.</strong>
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="stats-grid" id="results-stats"></div>
+
+        <!-- Summary Table Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                <span class="en-text">Report Summary Table</span>
+                <span class="en-text hi-sep"> &bull; </span>
+                <span class="hi-text">रिपोर्ट सारांश तालिका</span>
+              </h2>
+              <p class="card-subtitle">
+                <span class="en-text">Green = In Range &bull; Amber = Above Range &bull; Red = Below Range. Range source is labeled for every test.</span>
+                <span class="hi-text" style="display:block;">हरा = सही सीमा में &bull; नारंगी = सीमा से ऊपर &bull; लाल = सीमा से नीचे।</span>
+              </p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="summary-table" id="summary-table">
+              <thead>
+                <tr>
+                  <th>Test / टेस्ट</th>
+                  <th>Your Value / मान</th>
+                  <th>Unit / इकाई</th>
+                  <th>Reference Range / सामान्य सीमा</th>
+                  <th>Status / स्थिति</th>
+                </tr>
+              </thead>
+              <tbody id="summary-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Plain-Language Explanations Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                <span class="en-text">Plain-Language Test-by-Test Explanation</span>
+                <span class="en-text hi-sep"> &bull; </span>
+                <span class="hi-text">प्रत्येक टेस्ट का आसान विवरण</span>
+              </h2>
+              <p class="card-subtitle">
+                <span class="en-text">What each test measures and how your number sits against its reference range — no medical jargon, no diagnosis.</span>
+                <span class="hi-text" style="display:block;">हर टेस्ट क्या जाँचता है और आपका मान सामान्य सीमा की तुलना में कहाँ है।</span>
+              </p>
+            </div>
+          </div>
+          <div class="explanation-grid" id="explanations-container"></div>
+        </div>
+
+        <!-- Questions to Ask Your Doctor Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                <span class="en-text">Neutral Questions to Ask Your Doctor</span>
+                <span class="en-text hi-sep"> &bull; </span>
+                <span class="hi-text">डॉक्टर से पूछने योग्य सवाल</span>
+              </h2>
+              <p class="card-subtitle">
+                <span class="en-text">Carry these questions to your appointment so you can have a clearer, calmer discussion with your clinician.</span>
+                <span class="hi-text" style="display:block;">डॉक्टर से मिलते समय ये सवाल साथ ले जाएं ताकि आप अपनी रिपोर्ट बेहतर समझ सकें।</span>
+              </p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm no-print" id="copy-questions-btn">
+              &#128203; <span class="en-text">Copy Questions</span>
+            </button>
+          </div>
+          <ol class="questions-list" id="doctor-questions-list"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 2: COMPARE TWO REPORTS                            -->
+    <!-- ========================================================= -->
+    <section id="compare-section" class="section-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <span class="en-text">Compare Two Blood Reports Over Time</span>
+              <span class="en-text hi-sep"> &bull; </span>
+              <span class="hi-text">दो रिपोर्ट की तुलना करें</span>
+            </h2>
+            <p class="card-subtitle">
+              <span class="en-text">Paste an older report and a newer report to track value changes (&#9650; increased / &#9660; decreased) side by side.</span>
+              <span class="hi-text" style="display:block;">पुरानी और नई रिपोर्ट पेस्ट करें और देखें कि हर टेस्ट का मान बढ़ा (&#9650;) है या घटा (&#9660;) है।</span>
+            </p>
+          </div>
+          <button type="button" class="btn btn-saffron btn-sm" id="load-sample-compare-btn">
+            &#10024; <span class="en-text">Load Sample Comparison</span>
+          </button>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-box">
+            <label class="field-label" for="compare-date-1">Report 1 Date (Earlier / पुरानी रिपोर्ट की तारीख)</label>
+            <input type="date" id="compare-date-1" style="margin-bottom:10px;" />
+            <label class="field-label" for="compare-text-1">Report 1 Text</label>
+            <textarea id="compare-text-1" class="report-textarea" style="min-height:165px;" placeholder="Paste earlier report here..."></textarea>
+          </div>
+          <div class="compare-box">
+            <label class="field-label" for="compare-date-2">Report 2 Date (Newer / नई रिपोर्ट की तारीख)</label>
+            <input type="date" id="compare-date-2" style="margin-bottom:10px;" />
+            <label class="field-label" for="compare-text-2">Report 2 Text</label>
+            <textarea id="compare-text-2" class="report-textarea" style="min-height:165px;" placeholder="Paste newer report here..."></textarea>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="run-compare-btn">
+            &#128200; <span class="en-text">Compare Reports</span><span class="en-text hi-sep"> / </span><span class="hi-text">तुलना करें</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="clear-compare-btn">
+            &#129529; <span class="en-text">Clear Comparison</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="compare-results-card" class="card" style="display:none;">
+        <div class="disclaimer-banner" style="margin-bottom:14px;">
+          <div class="disclaimer-icon" aria-hidden="true">&#129658;</div>
+          <div class="disclaimer-text">
+            <p><strong>This is information only, not a diagnosis and not a substitute for a doctor. / Yeh sirf jaankari hai, doctor ki salah ka vikalp nahi hai.</strong></p>
+          </div>
+        </div>
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="compare-results-title">Comparison Results</h2>
+            <p class="card-subtitle">
+              <span class="en-text">&#9650; = Value increased &bull; &#9660; = Value decreased &bull; &#9679; = Unchanged. Different labs may use slightly different methods or ranges — always discuss trends with your doctor.</span>
+              <span class="hi-text" style="display:block;">&#9650; = मान बढ़ा &bull; &#9660; = मान घटा &bull; &#9679; = कोई बदलाव नहीं। अलग-अलग लैब के तरीके अलग हो सकते हैं, इसलिए ट्रेंड पर डॉक्टर से चर्चा करें।</span>
+            </p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>Test / टेस्ट</th>
+                <th id="cmp-col-1">Report 1</th>
+                <th id="cmp-col-2">Report 2</th>
+                <th>Change / बदलाव</th>
+                <th>Latest Status / नई स्थिति</th>
+              </tr>
+            </thead>
+            <tbody id="compare-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3: PROMPT LAB (VERBATIM SYSTEM PROMPTS)           -->
+    <!-- ========================================================= -->
+    <section id="prompt-lab-section" class="section-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <span class="en-text">Prompt Lab — Engineered System Prompts (Verbatim)</span>
+              <span class="en-text hi-sep"> &bull; </span>
+              <span class="hi-text">प्रॉम्प्ट लैब</span>
+            </h2>
+            <p class="card-subtitle">
+              <span class="en-text">SehatSaathi's local explanation engine follows three structured, safety-first, bilingual prompt contracts designed for PromptWars x 7Blocks. Inspect or copy any prompt verbatim below.</span>
+              <span class="hi-text" style="display:block;">नीचे तीनों सिस्टम प्रॉम्प्ट्स (Explainer, Summary, Doctor-Questions) हूबहू दिए गए हैं जिन्हें आप एक क्लिक में कॉपी कर सकते हैं।</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Prompt 1 -->
+        <div class="prompt-card">
+          <div class="prompt-card-head">
+            <div>
+              <h3>1. Explainer Prompt (Plain-Language Bilingual Test Interpreter)</h3>
+              <p>Safety guardrails, reference-range provenance rule, unknown-test fallback, and urgent-discussion escalation.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm copy-prompt-btn" data-prompt-id="prompt-explainer">
+              &#128203; Copy Prompt
+            </button>
+          </div>
+          <pre class="prompt-pre" id="prompt-explainer"></pre>
+        </div>
+
+        <!-- Prompt 2 -->
+        <div class="prompt-card">
+          <div class="prompt-card-head">
+            <div>
+              <h3>2. Summary Prompt (Structured Table &amp; Status Classifier)</h3>
+              <p>Deterministic status mapping (In Range / Above range / Below range), range-source labeling, and non-reassurance rule.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm copy-prompt-btn" data-prompt-id="prompt-summary">
+              &#128203; Copy Prompt
+            </button>
+          </div>
+          <pre class="prompt-pre" id="prompt-summary"></pre>
+        </div>
+
+        <!-- Prompt 3 -->
+        <div class="prompt-card">
+          <div class="prompt-card-head">
+            <div>
+              <h3>3. Doctor-Questions Prompt (Neutral Consultation Prep Generator)</h3>
+              <p>Generates calm, practical, non-diagnostic questions anchored strictly to out-of-range markers and pre-test factors.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm copy-prompt-btn" data-prompt-id="prompt-questions">
+              &#128203; Copy Prompt
+            </button>
+          </div>
+          <pre class="prompt-pre" id="prompt-questions"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 4: PRIVACY & DATA CONTROL                         -->
+    <!-- ========================================================= -->
+    <section id="privacy-section" class="section-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <span class="en-text">Your Health Data Stays Strictly on Your Device</span>
+              <span class="en-text hi-sep"> &bull; </span>
+              <span class="hi-text">आपका डेटा पूरी तरह सुरक्षित और निजी है</span>
+            </h2>
+            <p class="card-subtitle">
+              <span class="en-text">Built privacy-first for Indian families: zero servers, zero tracking, zero cloud uploads.</span>
+              <span class="hi-text" style="display:block;">आपकी रिपोर्ट कहीं अपलोड नहीं होती — सारा काम केवल आपके ब्राउज़र में होता है।</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="privacy-grid">
+          <div class="privacy-pillar">
+            <h4>&#128187; 100% Browser-Only Processing</h4>
+            <p>
+              <span class="en-text">All parsing, range checking, and bilingual explanations run locally inside your web browser using built-in JavaScript. Works completely offline once loaded.</span>
+              <span class="hi-text" style="display:block;margin-top:4px;">सारी प्रोसेसिंग आपके फोन या कंप्यूटर के ब्राउज़र में ही होती है।</span>
+            </p>
+          </div>
+          <div class="privacy-pillar">
+            <h4>&#128683; Zero Server Uploads or API Calls</h4>
+            <p>
+              <span class="en-text">Nothing you paste, upload, or type is sent to any server, database, analytics tracker, or third-party AI API.</span>
+              <span class="hi-text" style="display:block;margin-top:4px;">आपकी रिपोर्ट का एक भी शब्द किसी सर्वर या बाहर नहीं भेजा जाता।</span>
+            </p>
+          </div>
+          <div class="privacy-pillar">
+            <h4>&#129529; No Automatic Storage</h4>
+            <p>
+              <span class="en-text">SehatSaathi does not save your lab values in cookies or databases. Closing the tab or clicking Delete wipes everything immediately.</span>
+              <span class="hi-text" style="display:block;margin-top:4px;">यह ऐप आपका डेटा स्टोर नहीं करता। एक क्लिक में सब कुछ मिटाया जा सकता है।</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Visible Delete Confirmation inside Privacy section -->
+        <div id="privacy-delete-confirm" class="delete-confirm-box" role="status" aria-live="polite">
+          <span>&#9989; Your data has been deleted. / Aapka data delete kar diya gaya hai.</span>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="hideDeleteConfirmations()">OK</button>
+        </div>
+
+        <div class="danger-zone">
+          <div>
+            <h3 style="margin:0 0 4px;color:#991b1b;font-size:1.02rem;">
+              Delete All Local Data / अपना सारा डेटा तुरंत मिटाएं
+            </h3>
+            <p style="margin:0;font-size:0.88rem;color:#7f1d1d;">
+              <span class="en-text">Clears all pasted text, uploaded file selection, manual rows, comparison boxes, generated explanations, audio playback, and any browser storage immediately.</span>
+              <span class="hi-text" style="display:block;margin-top:2px;">यह बटन सभी इनपुट, अपलोड की गई फाइल, आउटपुट, तुलना डेटा और ब्राउज़र स्टेट को तुरंत साफ कर देगा।</span>
+            </p>
+          </div>
+          <button type="button" class="btn btn-danger" id="privacy-delete-btn" onclick="deleteAllUserData()">
+            &#128465;&#65039; Delete my data / Mera data delete karein
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p style="margin:0 0 6px;">
+      <strong>SehatSaathi</strong> &mdash; Understand Your Health Report | AI-Powered Medical Report Explainer
+    </p>
+    <p style="margin:0 0 6px;">
+      Built for <strong>PromptWars x 7Blocks (Hack2Skill)</strong> &bull; Health Track &bull; Single-file Offline Web App
+    </p>
+    <p style="margin:0;color:#92400e;font-weight:600;">
+      This is information only, not a diagnosis and not a substitute for a doctor. / Yeh sirf jaankari hai, doctor ki salah ka vikalp nahi hai.
+    </p>
+  </footer>
+
+  <script>
+    /* =========================================================================
+       1. VERBATIM ENGINEERED SYSTEM PROMPTS (PROMPT LAB)
+       ========================================================================= */
+    const SYSTEM_PROMPTS = {
+      explainer: `SYSTEM ROLE:
+You are SehatSaathi — a calm, empathetic, safety-first bilingual (English + Simple Hindi) Health Report Explainer built for Indian families. Your sole purpose is to help users understand basic blood test reports in plain, everyday language.
+
+NON-NEGOTIABLE SAFETY RULES:
+1. INFORMATION ONLY — NEVER DIAGNOSE: Never state or imply that the user has a specific disease or medical condition (e.g., never say "You have anemia", "You are diabetic", or "You have thyroid disease").
+2. NEVER PRESCRIBE OR RECOMMEND TREATMENT: Never suggest medicines, supplements, dosages, home remedies, or stopping/changing prescribed drugs.
+3. NEVER DISMISS OR REASSURE AWAY AN ABNORMAL RESULT: Never say "Don't worry, it's probably nothing" or "You can ignore this."
+4. MANDATORY DISCLAIMER: Begin every response with the exact bilingual notice:
+   "This is information only, not a diagnosis and not a substitute for a doctor. / Yeh sirf jaankari hai, doctor ki salah ka vikalp nahi hai."
+5. VERY ABNORMAL ESCALATION: Whenever a value falls markedly outside its reference range (critical/very abnormal threshold), prominently include:
+   "Please discuss this result with your doctor promptly. / Kripya is result par apne doctor se turant baat karein."
+
+REFERENCE RANGE PRECEDENCE RULE:
+- ALWAYS use the user-supplied reference range printed on their lab report when available, and explicitly label the item: "Range: from your report".
+- ONLY when no range is provided by the user, fall back to a standard adult common reference range and explicitly label the item: "Range: common range used". Note that lab methods, age, and biological sex can shift normal ranges.
+- If a test is not in the built-in knowledge base, NEVER dead-end or refuse. Compare the value against any user-supplied range and explain clearly how to read any lab test value against its printed range.
+
+TONE & LANGUAGE RULES:
+- Use warm, clear, respectful English paired with accessible everyday Hindi (Devanagari / Hinglish where helpful).
+- Use "In Range", "Above range", and "Below range" wording consistently.
+- For each test, output:
+  1) What this test measures (1-2 simple sentences in EN + HI).
+  2) How the user's value compares to the reference range (EN + HI).
+  3) Neutral, non-diagnostic factors that doctors commonly consider when reviewing this marker (e.g., fasting status, hydration, lab variation, diet, recent illness, medicines).`,
+
+      summary: `SYSTEM ROLE:
+You are SehatSaathi's Clinical-Information Structuring Assistant. Your job is to transform parsed blood test lines into a crystal-clear, scannable Summary Table for patients and family caregivers.
+
+STRICT CLASSIFICATION & PROVENANCE RULES:
+1. Output columns MUST be exact:
+   | Test | Your Value | Unit | Reference Range | Status |
+2. Status classification MUST use exact neutral wording and color-coded badges:
+   - Within low..high bounds (or satisfying single-sided < / > bound) -> Green badge: "IN RANGE"
+   - Higher than upper bound -> Amber badge: "ABOVE RANGE"
+   - Lower than lower bound -> Red badge: "BELOW RANGE"
+   - No user range AND no common range available -> Neutral badge: "RANGE NEEDED"
+3. Provenance tagging is mandatory for every row:
+   - If range came from the user's pasted text or manual input -> tag "Range: from your report"
+   - If range came from fallback adult reference tables -> tag "Range: common range used"
+4. Unit fidelity: Preserve the user's reported unit verbatim. When applying common fallback ranges for tests with common Indian unit variants (e.g., Platelets in lakh/uL vs /uL, WBC in 10^3/uL vs /uL), align the fallback range to the user's unit scale.
+5. Safety rule: Include the mandatory bilingual disclaimer above the table. Never compress away out-of-range items, never add diagnostic labels in the Status column, and flag very abnormal values with a prompt-doctor-discussion notice.`,
+
+      questions: `SYSTEM ROLE:
+You are SehatSaathi's Doctor-Visit Preparation Assistant. Your job is to generate a concise, calm, practical list of neutral "Questions to ask your doctor" based strictly on the user's out-of-range blood test results.
+
+GENERATION RULES:
+1. ANCHOR TO OUT-OF-RANGE VALUES: Reference the specific tests marked "Above range" or "Below range" (and prioritize any very abnormal results first).
+2. STAY NEUTRAL & NON-ALARMIST: Frame questions around understanding context, verification, and next steps — NEVER ask "Which medicine should I take for [disease]?" or imply a diagnosis.
+3. COVER KEY CLINICAL CONTEXT ANGLES:
+   - Recheck & timing: "Is this value something to recheck, and when?"
+   - Personal baseline: "How does this result look considering my age, medical history, and previous reports?"
+   - Pre-test & everyday factors: "Could fasting duration, hydration, recent illness, or my current medicines/supplements have affected this reading?"
+   - Lifestyle & monitoring: "Are there any daily habits or follow-up tests you would like us to discuss at my next visit?"
+4. ALL-IN-RANGE CASE: If every reported test is In Range, still provide 3-4 helpful routine checkup questions (e.g., whether any symptoms still warrant review, how often to repeat routine blood work, and how to track trends over time).
+5. BILINGUAL OUTPUT: Provide each question clearly in English and simple Hindi so older family members can read or show it directly during a clinic visit.
+6. SAFETY GUARDRAIL: Remind the user that this list is for conversation support only and does not replace medical advice.`
+    };
+
+    /* =========================================================================
+       2. LOCAL KNOWLEDGE BASE (24+ CORE BLOOD TESTS + RICH ALIASES)
+       ========================================================================= */
+    const KNOWLEDGE_BASE = [
+      {
+        id: "hb",
+        name: "Hemoglobin (Hb)",
+        hiName: "हीमोग्लोबिन (Hb)",
+        category: "CBC / Blood Count",
+        aliases: ["hb", "hgb", "hemoglobin", "haemoglobin", "hb%", "haemoglobin (hb)", "hemoglobin (hb)", "hb (hemoglobin)"],
+        unit: "g/dL",
+        low: 12.0,
+        high: 17.0,
+        veryLow: 7.0,
+        veryHigh: 20.0,
+        rangeNoteEn: "Common adult range (typically ~12.0–15.5 g/dL for women and ~13.5–17.5 g/dL for men).",
+        rangeNoteHi: "सामान्य वयस्क सीमा (महिलाओं में आमतौर पर 12.0–15.5 और पुरुषों में 13.5–17.5 g/dL)।",
+        whatEn: "Hemoglobin is the iron-rich protein inside red blood cells that carries oxygen from your lungs to every part of the body.",
+        whatHi: "हीमोग्लोबिन लाल रक्त कोशिकाओं (RBC) में मौजूद एक प्रोटीन है जो फेफड़ों से पूरे शरीर में ऑक्सीजन पहुँचाता है।",
+        inRangeEn: "Your hemoglobin reading sits within the reference range, suggesting your blood's oxygen-carrying protein level is within expected limits for this range.",
+        inRangeHi: "आपका हीमोग्लोबिन सामान्य सीमा के भीतर है, जो इस रेंज के अनुसार संतुलित स्तर दर्शाता है।",
+        aboveEn: "Your hemoglobin reading is above the reference range. Higher readings can sometimes be influenced by dehydration, living at high altitude, smoking, or other factors your doctor can review alongside your RBC and hematocrit.",
+        aboveHi: "आपका हीमोग्लोबिन सामान्य सीमा से ऊपर है। पानी की कमी (डिहाइड्रेशन), ऊँचाई वाले स्थान या अन्य कारणों से यह बढ़ सकता है — डॉक्टर इसे अन्य RBC मानों के साथ देखते हैं।",
+        belowEn: "Your hemoglobin reading is below the reference range. Lower hemoglobin is commonly reviewed by doctors alongside iron, Vitamin B12, folate, MCV, diet, or blood loss history.",
+        belowHi: "आपका हीमोग्लोबिन सामान्य सीमा से नीचे है। डॉक्टर आमतौर पर इसे आयरन, विटामिन B12, MCV, खान-पान और अन्य रिपोर्टों के साथ मिलाकर समझते हैं।",
+        questionEn: "My Hemoglobin (Hb) is {status} at {val} {unit}. Should we check related markers like MCV, ferritin, or B12, and when should it be rechecked?",
+        questionHi: "मेरा हीमोग्लोबिन ({val} {unit}) सीमा से {statusHi} है। क्या इसके साथ आयरन/फेरिटिन या B12 जैसे टेस्ट देखने की ज़रूरत है, और इसे दोबारा कब जाँचना चाहिए?"
+      },
+      {
+        id: "rbc",
+        name: "RBC Count",
+        hiName: "आरबीसी काउंट (लाल रक्त कोशिकाएं)",
+        category: "CBC / Blood Count",
+        aliases: ["rbc", "rbc count", "red blood cell", "red blood cells", "red blood cell count", "erythrocytes", "total rbc"],
+        unit: "million/µL",
+        low: 4.0,
+        high: 5.9,
+        veryLow: 2.5,
+        veryHigh: 7.5,
+        whatEn: "RBC count measures the total number of red blood cells in a small sample of blood. These cells carry oxygen using hemoglobin.",
+        whatHi: "RBC काउंट आपके खून में लाल रक्त कोशिकाओं की संख्या बताता है, जो शरीर में ऑक्सीजन ले जाने का काम करती हैं।",
+        inRangeEn: "Your RBC count falls within the reference range.",
+        inRangeHi: "आपका RBC काउंट सामान्य सीमा के भीतर है।",
+        aboveEn: "Your RBC count is above the reference range. Hydration level, altitude, or individual body factors can influence this count, so doctors interpret it together with Hemoglobin and MCV.",
+        aboveHi: "आपका RBC काउंट सामान्य सीमा से ऊपर है। डॉक्टर इसे हीमोग्लोबिन और पानी के स्तर (हाइड्रेशन) के साथ मिलाकर देखते हैं।",
+        belowEn: "Your RBC count is below the reference range. Doctors usually evaluate RBC alongside Hemoglobin and MCV to understand overall red-cell health.",
+        belowHi: "आपका RBC काउंट सामान्य सीमा से नीचे है। डॉक्टर आमतौर पर इसे हीमोग्लोबिन और MCV के साथ जोड़कर देखते हैं।",
+        questionEn: "My RBC count is {status} ({val} {unit}). How does it fit with my Hemoglobin and MCV results?",
+        questionHi: "मेरा RBC काउंट ({val} {unit}) सीमा से {statusHi} है। हीमोग्लोबिन और MCV के साथ इसका क्या अर्थ है?"
+      },
+      {
+        id: "wbc",
+        name: "WBC Count (TLC)",
+        hiName: "डब्ल्यूबीसी काउंट (सफेद रक्त कोशिकाएं)",
+        category: "CBC / Blood Count",
+        aliases: ["wbc", "wbc count", "tlc", "total leukocyte count", "total leucocyte count", "white blood cell", "white blood cells", "white blood cell count", "leukocytes"],
+        unit: "/µL",
+        low: 4000,
+        high: 11000,
+        veryLow: 1500,
+        veryHigh: 30000,
+        altScale: { maxVal: 100, unit: "×10³/µL", low: 4.0, high: 11.0, veryLow: 1.5, veryHigh: 30.0 },
+        whatEn: "WBC (White Blood Cell / Total Leukocyte Count) measures the immune cells in your blood that help defend the body.",
+        whatHi: "WBC (सफेद रक्त कोशिकाएं) शरीर की रोग-प्रतिरोधक (इम्यून) कोशिकाएं हैं जो संक्रमण से लड़ने में मदद करती हैं।",
+        inRangeEn: "Your WBC count is within the reference range.",
+        inRangeHi: "आपका WBC काउंट सामान्य सीमा के भीतर है।",
+        aboveEn: "Your WBC count is above the reference range. White cell counts can rise temporarily with infections, inflammation, physical stress, or certain medications — doctors often review the differential counts (neutrophils, lymphocytes) too.",
+        aboveHi: "आपका WBC काउंट सामान्य सीमा से ऊपर है। हाल के संक्रमण, सूजन, शारीरिक तनाव या कुछ दवाइयों से यह बढ़ सकता है। डॉक्टर इसे अन्य डिफरेंशियल काउंट्स के साथ देखते हैं।",
+        belowEn: "Your WBC count is below the reference range. Recent viral illnesses, nutritional factors, or medications can sometimes lower WBC — doctors review it alongside symptoms and differential counts.",
+        belowHi: "आपका WBC काउंट सामान्य सीमा से नीचे है। हाल के वायरल बुखार, पोषण या कुछ दवाइयों से यह कम हो सकता है — डॉक्टर इसे आपके लक्षणों के साथ देखते हैं।",
+        questionEn: "My WBC count is {status} at {val} {unit}. Could recent illness, stress, or medications explain this, and should it be repeated?",
+        questionHi: "मेरा WBC काउंट ({val} {unit}) सीमा से {statusHi} है। क्या हाल की किसी तबीयत या दवाई का इस पर असर हो सकता है, और क्या इसे दोबारा कराना चाहिए?"
+      },
+      {
+        id: "platelets",
+        name: "Platelet Count",
+        hiName: "प्लेटलेट काउंट",
+        category: "CBC / Blood Count",
+        aliases: ["platelets", "platelet", "platelet count", "plt", "thrombocytes"],
+        unit: "/cumm",
+        low: 150000,
+        high: 450000,
+        veryLow: 50000,
+        veryHigh: 1000000,
+        altScales: [
+          { matchUnit: /lakh|lac/i, maxVal: 15, unit: "lakh/µL", low: 1.5, high: 4.5, veryLow: 0.5, veryHigh: 10.0 },
+          { matchUnit: /10\^?3|k\/|thousand/i, maxVal: 1500, unit: "×10³/µL", low: 150, high: 450, veryLow: 50, veryHigh: 1000 }
+        ],
+        whatEn: "Platelets are tiny blood cells that help your blood clot properly when you get a cut or bruise.",
+        whatHi: "प्लेटलेट्स खून की छोटी कोशिकाएं हैं जो चोट लगने पर खून का थक्का जमाने में मदद करती हैं।",
+        inRangeEn: "Your platelet count is within the reference range.",
+        inRangeHi: "आपका प्लेटलेट काउंट सामान्य सीमा के भीतर है।",
+        aboveEn: "Your platelet count is above the reference range. Platelets can rise reactively after inflammation, infection, or low iron levels, so doctors look at the full blood picture.",
+        aboveHi: "आपका प्लेटलेट काउंट सामान्य सीमा से ऊपर है। शरीर में सूजन, संक्रमण या आयरन की कमी के बाद भी यह बढ़ सकता है।",
+        belowEn: "Your platelet count is below the reference range. Viral fevers, lab clumping artifacts, or medications can affect platelet readings — doctors check whether a repeat test or smear review is needed.",
+        belowHi: "आपका प्लेटलेट काउंट सामान्य सीमा से नीचे है। वायरल बुखार, कुछ दवाइयों या सैंपल में क्लंपिंग से यह कम दिख सकता है — डॉक्टर तय करते हैं कि इसे कब दोबारा जाँचना है।",
+        questionEn: "My Platelet count is {status} at {val} {unit}. Do we need a repeat test or a peripheral smear check to confirm this reading?",
+        questionHi: "मेरा प्लेटलेट काउंट ({val} {unit}) सीमा से {statusHi} है। क्या इसकी पुष्टि के लिए दोबारा टेस्ट कराने की ज़रूरत है?"
+      },
+      {
+        id: "mcv",
+        name: "MCV (Mean Corpuscular Volume)",
+        hiName: "एमसीवी (लाल रक्त कोशिका का आकार)",
+        category: "CBC / Blood Count",
+        aliases: ["mcv", "mean corpuscular volume"],
+        unit: "fL",
+        low: 80,
+        high: 100,
+        veryLow: 55,
+        veryHigh: 125,
+        whatEn: "MCV measures the average size of your red blood cells.",
+        whatHi: "MCV आपकी लाल रक्त कोशिकाओं (RBC) का औसत आकार बताता है।",
+        inRangeEn: "Your red blood cells appear to be within the typical average size range.",
+        inRangeHi: "आपकी लाल रक्त कोशिकाओं का औसत आकार सामान्य सीमा में है।",
+        aboveEn: "Your MCV is above the reference range, meaning red blood cells are larger than average. Doctors often review Vitamin B12, folate, liver, or thyroid markers alongside a high MCV.",
+        aboveHi: "आपका MCV सामान्य सीमा से ऊपर है, यानी लाल रक्त कोशिकाएं औसत से थोड़ी बड़ी हैं। डॉक्टर अक्सर इसके साथ विटामिन B12 या फोलेट की जाँच देखते हैं।",
+        belowEn: "Your MCV is below the reference range, meaning red blood cells are smaller than average. Doctors commonly review Hemoglobin and iron studies when MCV is below range.",
+        belowHi: "आपका MCV सामान्य सीमा से नीचे है, यानी लाल रक्त कोशिकाएं औसत से छोटी हैं। डॉक्टर इसे अक्सर हीमोग्लोबिन और आयरन की जाँच के साथ देखते हैं।",
+        questionEn: "My MCV is {status} ({val} {unit}). Does this suggest checking nutrients like iron, Vitamin B12, or folate?",
+        questionHi: "मेरा MCV ({val} {unit}) सीमा से {statusHi} है। क्या इसके लिए आयरन, विटामिन B12 या फोलेट देखना उपयोगी होगा?"
+      },
+      {
+        id: "fasting_glucose",
+        name: "Fasting Blood Glucose",
+        hiName: "फास्टिंग ब्लड शुगर (खाली पेट ग्लूकोज़)",
+        category: "Blood Sugar / Diabetes Panel",
+        aliases: ["fasting glucose", "fasting blood sugar", "fbs", "fbg", "glucose fasting", "blood sugar fasting", "fasting sugar", "glucose (fasting)", "blood glucose fasting", "plasma glucose fasting"],
+        unit: "mg/dL",
+        low: 70,
+        high: 99,
+        veryLow: 50,
+        veryHigh: 300,
+        whatEn: "Fasting blood glucose measures the amount of sugar (glucose) in your blood after not eating or drinking calories for about 8–12 hours.",
+        whatHi: "फास्टिंग ब्लड ग्लूकोज़ 8–12 घंटे खाली पेट रहने के बाद आपके खून में शुगर (ग्लूकोज़) का स्तर बताता है।",
+        inRangeEn: "Your fasting glucose is within the reference range.",
+        inRangeHi: "आपकी खाली पेट ब्लड शुगर सामान्य सीमा के भीतर है।",
+        aboveEn: "Your fasting glucose is above the reference range. Doctors interpret this alongside HbA1c, whether the fast was truly 8–12 hours, recent stress/sleep, and repeat readings before drawing conclusions.",
+        aboveHi: "आपकी फास्टिंग शुगर सामान्य सीमा से ऊपर है। डॉक्टर इसे HbA1c, सही 8–12 घंटे के उपवास (फास्टिंग), और दोबारा टेस्ट के साथ मिलाकर देखते हैं।",
+        belowEn: "Your fasting glucose is below the reference range. Long fasting hours, heavy activity, or blood-sugar medications can sometimes cause low readings.",
+        belowHi: "आपकी फास्टिंग शुगर सामान्य सीमा से नीचे है। बहुत देर तक भूखे रहने या शुगर की दवाइयों के कारण भी यह कम आ सकती है।",
+        questionEn: "My Fasting Glucose is {status} at {val} {unit}. Should this be interpreted together with an HbA1c or a repeat fasting test?",
+        questionHi: "मेरी फास्टिंग शुगर ({val} {unit}) सीमा से {statusHi} है। क्या इसे HbA1c या दोबारा फास्टिंग टेस्ट के साथ देखना चाहिए?"
+      },
+      {
+        id: "random_glucose",
+        name: "Random Blood Glucose",
+        hiName: "रैंडम ब्लड शुगर (ग्लूकोज़)",
+        category: "Blood Sugar / Diabetes Panel",
+        aliases: ["random glucose", "random blood sugar", "rbs", "random sugar", "blood sugar random", "glucose random", "blood sugar", "blood glucose", "glucose", "sugar"],
+        unit: "mg/dL",
+        low: 70,
+        high: 140,
+        veryLow: 50,
+        veryHigh: 300,
+        whatEn: "Random blood glucose measures the sugar level in your blood at any time of day, regardless of when you last ate.",
+        whatHi: "रैंडम ब्लड ग्लूकोज़ दिन के किसी भी समय आपके खून में शुगर का स्तर बताता है, चाहे आपने खाना कब भी खाया हो।",
+        inRangeEn: "Your blood glucose reading is within the common reference range.",
+        inRangeHi: "आपकी ब्लड शुगर सामान्य सीमा के भीतर है।",
+        aboveEn: "Your blood glucose reading is above the reference range. Meal timing, what was eaten recently, stress, and medicines can affect random readings — doctors often check Fasting Glucose and HbA1c alongside it.",
+        aboveHi: "आपकी ब्लड शुगर सामान्य सीमा से ऊपर है। हाल के भोजन के समय और अन्य कारकों का असर हो सकता है — डॉक्टर अक्सर इसके साथ फास्टिंग शुगर और HbA1c देखते हैं।",
+        belowEn: "Your blood glucose reading is below the reference range. Delayed meals, heavy exertion, or blood-sugar medicines can lower readings.",
+        belowHi: "आपकी ब्लड शुगर सामान्य सीमा से नीचे है। भोजन में देरी या कुछ दवाइयों से ऐसा हो सकता है।",
+        questionEn: "My Blood Glucose is {status} at {val} {unit}. Should we follow up with a Fasting Glucose or HbA1c test?",
+        questionHi: "मेरी ब्लड शुगर ({val} {unit}) सीमा से {statusHi} है। क्या इसके साथ फास्टिंग शुगर या HbA1c की जाँच करनी चाहिए?"
+      },
+      {
+        id: "hba1c",
+        name: "HbA1c (Glycated Hemoglobin)",
+        hiName: "एचबीए1सी (3 महीने की औसत शुगर)",
+        category: "Blood Sugar / Diabetes Panel",
+        aliases: ["hba1c", "a1c", "glycated hemoglobin", "glycosylated hemoglobin", "hb a1c", "glycosylated hb"],
+        unit: "%",
+        low: 4.0,
+        high: 5.6,
+        veryLow: null,
+        veryHigh: 10.0,
+        whatEn: "HbA1c reflects your average blood sugar level over roughly the past 2 to 3 months, rather than just a single day.",
+        whatHi: "HbA1c पिछले लगभग 2 से 3 महीनों के दौरान आपके खून में शुगर का औसत स्तर दिखाता है।",
+        inRangeEn: "Your HbA1c is within the reference range, indicating your 2–3 month average blood sugar sat within this range.",
+        inRangeHi: "आपका HbA1c सामान्य सीमा के भीतर है, जो पिछले 2–3 महीनों की औसत शुगर के संतुलित होने का संकेत देता है।",
+        aboveEn: "Your HbA1c is above the reference range, suggesting higher average blood sugar over recent months. Doctors also keep in mind that low hemoglobin or certain red-cell conditions can sometimes influence HbA1c readings.",
+        aboveHi: "आपका HbA1c सामान्य सीमा से ऊपर है, जो पिछले कुछ महीनों में औसत शुगर के बढ़े होने का संकेत देता है। डॉक्टर इसे आपकी फास्टिंग शुगर और हीमोग्लोबिन के साथ मिलाकर देखते हैं।",
+        belowEn: "Your HbA1c is below the reference range. Very low readings can occasionally relate to red-cell turnover or frequent low blood sugars and are worth reviewing with your doctor.",
+        belowHi: "आपका HbA1c सामान्य सीमा से नीचे है। इस बारे में अपने डॉक्टर से चर्चा करना उपयोगी है।",
+        questionEn: "My HbA1c is {status} at {val} {unit}. What target range is appropriate for me personally, and when should I recheck it?",
+        questionHi: "मेरा HbA1c ({val} {unit}) सीमा से {statusHi} है। मेरे लिए सही लक्ष्य (टारगेट) क्या होना चाहिए और इसे अगली बार कब जाँचें?"
+      },
+      {
+        id: "total_cholesterol",
+        name: "Total Cholesterol",
+        hiName: "टोटल कोलेस्ट्रॉल",
+        category: "Lipid Profile",
+        aliases: ["total cholesterol", "cholesterol total", "serum cholesterol", "cholesterol", "s. cholesterol", "t. cholesterol"],
+        unit: "mg/dL",
+        low: null,
+        high: 200,
+        veryLow: null,
+        veryHigh: 350,
+        whatEn: "Total Cholesterol is the combined measure of different types of cholesterol (including LDL and HDL) circulating in your blood.",
+        whatHi: "टोटल कोलेस्ट्रॉल आपके खून में मौजूद सभी प्रकार के कोलेस्ट्रॉल (जैसे LDL और HDL) का कुल जोड़ बताता है।",
+        inRangeEn: "Your Total Cholesterol is within the desirable reference range.",
+        inRangeHi: "आपका टोटल कोलेस्ट्रॉल सामान्य वांछित सीमा के भीतर है।",
+        aboveEn: "Your Total Cholesterol is above the reference range. Doctors always look at the breakdown (LDL, HDL, and Triglycerides) along with age, blood pressure, and family history rather than total cholesterol alone.",
+        aboveHi: "आपका टोटल कोलेस्ट्रॉल सामान्य सीमा से ऊपर है। डॉक्टर केवल टोटल कोलेस्ट्रॉल के बजाय LDL, HDL, ट्राइग्लिसराइड्स और आपकी सेहत के अन्य पहलुओं को एक साथ देखते हैं।",
+        belowEn: "Your Total Cholesterol is below the listed range. Your doctor can clarify if this is meaningful for your overall health.",
+        belowHi: "आपका टोटल कोलेस्ट्रॉल दी गई सीमा से नीचे है। इस बारे में अपने डॉक्टर से समझें।",
+        questionEn: "My Total Cholesterol is {status} ({val} {unit}). How does it look when considered alongside my HDL, LDL, and overall heart risk?",
+        questionHi: "मेरा टोटल कोलेस्ट्रॉल ({val} {unit}) सीमा से {statusHi} है। HDL और LDL के साथ मिलाकर इसका मेरे लिए क्या अर्थ है?"
+      },
+      {
+        id: "ldl",
+        name: "LDL Cholesterol",
+        hiName: "एलडीएल कोलेस्ट्रॉल",
+        category: "Lipid Profile",
+        aliases: ["ldl", "ldl cholesterol", "ldl-c", "ldl direct", "serum ldl", "bad cholesterol"],
+        unit: "mg/dL",
+        low: null,
+        high: 100,
+        veryLow: null,
+        veryHigh: 250,
+        whatEn: "LDL (Low-Density Lipoprotein) carries cholesterol through the bloodstream. Higher amounts over time can contribute to buildup inside blood vessels.",
+        whatHi: "LDL कोलेस्ट्रॉल खून में कोलेस्ट्रॉल ले जाता है। लंबे समय तक इसका स्तर अधिक रहने पर नसों में जमाव बढ़ सकता है।",
+        inRangeEn: "Your LDL reading is within the common reference limit.",
+        inRangeHi: "आपका LDL कोलेस्ट्रॉल सामान्य सीमा के भीतर है।",
+        aboveEn: "Your LDL Cholesterol is above the reference range. Target LDL goals can vary depending on a person's age, blood sugar, blood pressure, and family history, which your doctor evaluates.",
+        aboveHi: "आपका LDL कोलेस्ट्रॉल सामान्य सीमा से ऊपर है। हर व्यक्ति के लिए LDL का सही लक्ष्य उसकी उम्र, ब्लड प्रेशर और शुगर के आधार पर डॉक्टर तय करते हैं।",
+        belowEn: "Your LDL reading is below the listed range. Discuss with your doctor whether this aligns with your health profile.",
+        belowHi: "आपका LDL दी गई सीमा से नीचे है। अपने डॉक्टर से इस बारे में बात करें।",
+        questionEn: "My LDL Cholesterol is {status} at {val} {unit}. What LDL goal makes sense for my age and health history, and what lifestyle factors should we discuss?",
+        questionHi: "मेरा LDL कोलेस्ट्रॉल ({val} {unit}) सीमा से {statusHi} है। मेरी उम्र और सेहत के हिसाब से सही लक्ष्य क्या है और मुझे जीवनशैली में किन बातों पर चर्चा करनी चाहिए?"
+      },
+      {
+        id: "hdl",
+        name: "HDL Cholesterol",
+        hiName: "एचडीएल कोलेस्ट्रॉल",
+        category: "Lipid Profile",
+        aliases: ["hdl", "hdl cholesterol", "hdl-c", "serum hdl", "good cholesterol"],
+        unit: "mg/dL",
+        low: 40,
+        high: null,
+        veryLow: null,
+        veryHigh: null,
+        whatEn: "HDL (High-Density Lipoprotein) is often called 'protective' cholesterol because it helps transport excess cholesterol back to the liver.",
+        whatHi: "HDL को अक्सर 'अच्छा कोलेस्ट्रॉल' कहा जाता है क्योंकि यह अतिरिक्त कोलेस्ट्रॉल को लिवर तक वापस ले जाने में मदद करता है।",
+        inRangeEn: "Your HDL Cholesterol is at or above the common minimum reference level.",
+        inRangeHi: "आपका HDL कोलेस्ट्रॉल सामान्य न्यूनतम सीमा या उससे बेहतर स्तर पर है।",
+        aboveEn: "Your HDL reading is above the upper bound listed on your report. Higher HDL is often viewed differently from other lipids — ask your doctor how it fits your full lipid profile.",
+        aboveHi: "आपका HDL रिपोर्ट में दी गई ऊपरी सीमा से ऊपर है। अपने डॉक्टर से जानें कि आपके पूरे लिपिड प्रोफाइल में इसका क्या अर्थ है।",
+        belowEn: "Your HDL Cholesterol is below the reference range. Physical activity, smoking status, genetics, and triglyceride levels are common areas doctors discuss when HDL is low.",
+        belowHi: "आपका HDL कोलेस्ट्रॉल सामान्य सीमा से नीचे है। डॉक्टर अक्सर इसके लिए शारीरिक गतिविधि, खान-पान और ट्राइग्लिसराइड्स के स्तर पर चर्चा करते हैं।",
+        questionEn: "My HDL Cholesterol is {status} ({val} {unit}). What everyday habits or follow-up checks should we focus on to support my lipid profile?",
+        questionHi: "मेरा HDL कोलेस्ट्रॉल ({val} {unit}) सीमा से {statusHi} है। इसे बेहतर बनाने के लिए किन दैनिक आदतों पर डॉक्टर से चर्चा करनी चाहिए?"
+      },
+      {
+        id: "triglycerides",
+        name: "Triglycerides",
+        hiName: "ट्राइग्लिसराइड्स",
+        category: "Lipid Profile",
+        aliases: ["triglycerides", "triglyceride", "tg", "tgl", "serum triglycerides", "s. triglycerides"],
+        unit: "mg/dL",
+        low: null,
+        high: 150,
+        veryLow: null,
+        veryHigh: 800,
+        whatEn: "Triglycerides are a type of fat in the blood that your body uses for energy. Extra calories from food and drinks are stored as triglycerides.",
+        whatHi: "ट्राइग्लिसराइड्स खून में मौजूद एक प्रकार की चर्बी (फैट) है जिसे शरीर ऊर्जा के लिए उपयोग करता है।",
+        inRangeEn: "Your Triglycerides level is within the reference range.",
+        inRangeHi: "आपका ट्राइग्लिसराइड्स स्तर सामान्य सीमा के भीतर है।",
+        aboveEn: "Your Triglycerides level is above the reference range. Recent meals (if not fasting 9–12 hours), refined carbs/sweets, alcohol, weight, or blood sugar levels can all raise triglycerides.",
+        aboveHi: "आपका ट्राइग्लिसराइड्स सामान्य सीमा से ऊपर है। टेस्ट से पहले सही फास्टिंग न होना, मीठा/तला भोजन, या शुगर का स्तर इसे बढ़ा सकता है।",
+        belowEn: "Your Triglycerides reading is below the listed range. Your doctor can review this in context of your overall diet and health.",
+        belowHi: "आपका ट्राइग्लिसराइड्स दी गई सीमा से नीचे है। अपने डॉक्टर से इस बारे में जानकारी लें।",
+        questionEn: "My Triglycerides are {status} at {val} {unit}. Could my meal before the test have affected this, and when should it be rechecked fasting?",
+        questionHi: "मेरे ट्राइग्लिसराइड्स ({val} {unit}) सीमा से {statusHi} हैं। क्या टेस्ट से पहले के भोजन का असर हो सकता है, और इसे खाली पेट कब दोबारा जाँचें?"
+      },
+      {
+        id: "tsh",
+        name: "TSH (Thyroid Stimulating Hormone)",
+        hiName: "टीएसएच (थायरॉइड हार्मोन)",
+        category: "Thyroid Profile",
+        aliases: ["tsh", "s. tsh", "serum tsh", "thyroid stimulating hormone", "tsh ultra", "ultrasensitive tsh"],
+        unit: "µIU/mL",
+        low: 0.4,
+        high: 4.2,
+        veryLow: 0.02,
+        veryHigh: 25.0,
+        whatEn: "TSH is a messenger hormone from the brain's pituitary gland that signals the thyroid gland how much thyroid hormone to produce.",
+        whatHi: "TSH दिमाग की पिट्यूटरी ग्रंथि से निकलने वाला हार्मोन है जो थायरॉइड ग्रंथि को सही मात्रा में हार्मोन बनाने का संकेत देता है।",
+        inRangeEn: "Your TSH level is within the reference range.",
+        inRangeHi: "आपका TSH स्तर सामान्य सीमा के भीतर है।",
+        aboveEn: "Your TSH is above the reference range. Interestingly, TSH rises when the body is asking the thyroid to work harder. Doctors often check Free T4/T3, time of day, and repeat TSH before making decisions.",
+        aboveHi: "आपका TSH सामान्य सीमा से ऊपर है। जब थायरॉइड को अधिक काम करने का संकेत मिलता है तो TSH बढ़ सकता है। डॉक्टर अक्सर Free T4/T3 और दोबारा टेस्ट के साथ इसकी समीक्षा करते हैं।",
+        belowEn: "Your TSH is below the reference range. A lower TSH signals the thyroid to slow down. Doctors review Free T4/T3, symptoms, and any thyroid medicines or supplements (like biotin).",
+        belowHi: "आपका TSH सामान्य सीमा से नीचे है। डॉक्टर इसे Free T4/T3, आपके लक्षणों और वर्तमान दवाइयों के साथ मिलाकर देखते हैं।",
+        questionEn: "My TSH is {status} at {val} {unit}. Should we also look at Free T4/T3 or recheck TSH after a few weeks?",
+        questionHi: "मेरा TSH ({val} {unit}) सीमा से {statusHi} है। क्या इसके साथ Free T4/T3 देखना या कुछ हफ्तों बाद दोबारा टेस्ट कराना सही रहेगा?"
+      },
+      {
+        id: "vitamin_d",
+        name: "Vitamin D (25-OH)",
+        hiName: "विटामिन डी (25-OH)",
+        category: "Vitamins & Nutrition",
+        aliases: ["vitamin d", "vit d", "25-oh vitamin d", "25 oh vitamin d", "25(oh) vitamin d", "25-hydroxy vitamin d", "vitamin d total", "vit d3", "vitamin d3"],
+        unit: "ng/mL",
+        low: 30,
+        high: 100,
+        veryLow: null,
+        veryHigh: 150,
+        whatEn: "Vitamin D helps your body absorb calcium and supports bone, muscle, and immune health.",
+        whatHi: "विटामिन D शरीर में कैल्शियम को सोखने में मदद करता है और हड्डियों व मांसपेशियों के लिए आवश्यक है।",
+        inRangeEn: "Your Vitamin D level is within the reference range.",
+        inRangeHi: "आपका विटामिन D स्तर सामान्य सीमा के भीतर है।",
+        aboveEn: "Your Vitamin D is above the reference range. High readings can happen after high-dose supplements — doctors often review any recent Vitamin D sachets, capsules, or injections you took.",
+        aboveHi: "आपका विटामिन D सामान्य सीमा से ऊपर है। अधिक मात्रा में सप्लीमेंट लेने से भी यह बढ़ सकता है — डॉक्टर आपके हाल के सप्लीमेंट्स के बारे में पूछ सकते हैं।",
+        belowEn: "Your Vitamin D is below the reference range. Limited sunlight exposure and indoor lifestyles are very common reasons people have low Vitamin D in India; your doctor can advise whether follow-up steps are appropriate.",
+        belowHi: "आपका विटामिन D सामान्य सीमा से नीचे है। धूप कम मिलने के कारण भारत में यह काफी आम देखा जाता है — आगे क्या करना है, इस पर डॉक्टर सही सलाह देंगे।",
+        questionEn: "My Vitamin D is {status} at {val} {unit}. Based on my overall health, what safe next step and recheck timeline do you recommend?",
+        questionHi: "मेरा विटामिन D ({val} {unit}) सीमा से {statusHi} है। मेरे लिए सुरक्षित अगला कदम क्या होगा और इसे दोबारा कब जाँचना चाहिए?"
+      },
+      {
+        id: "vitamin_b12",
+        name: "Vitamin B12",
+        hiName: "विटामिन बी12 (B12)",
+        category: "Vitamins & Nutrition",
+        aliases: ["vitamin b12", "vit b12", "b12", "vit. b12", "cyanocobalamin", "cobalamin", "serum b12", "serum vitamin b12"],
+        unit: "pg/mL",
+        low: 200,
+        high: 900,
+        veryLow: null,
+        veryHigh: null,
+        whatEn: "Vitamin B12 supports nerve function, energy metabolism, and the healthy formation of red blood cells.",
+        whatHi: "विटामिन B12 नसों की सेहत और लाल रक्त कोशिकाओं के सही निर्माण के लिए बहुत महत्वपूर्ण है।",
+        inRangeEn: "Your Vitamin B12 level is within the reference range.",
+        inRangeHi: "आपका विटामिन B12 स्तर सामान्य सीमा के भीतर है।",
+        aboveEn: "Your Vitamin B12 is above the reference range. Taking B-complex multivitamins or recent B12 injections commonly raises this number, though doctors review it in full context.",
+        aboveHi: "आपका विटामिन B12 सामान्य सीमा से ऊपर है। मल्टीविटामिन या B12 सप्लीमेंट लेने से भी यह बढ़ सकता है।",
+        belowEn: "Your Vitamin B12 is below the reference range. Diet patterns, stomach absorption factors, or long-term acid-reducing/diabetes medicines are commonly reviewed by doctors alongside B12.",
+        belowHi: "आपका विटामिन B12 सामान्य सीमा से नीचे है। खान-पान, पेट से अवशोषण या कुछ नियमित दवाइयों के संदर्भ में डॉक्टर इसकी समीक्षा करते हैं।",
+        questionEn: "My Vitamin B12 is {status} at {val} {unit}. Should this be reviewed alongside my CBC/MCV and current diet or medications?",
+        questionHi: "मेरा विटामिन B12 ({val} {unit}) सीमा से {statusHi} है। क्या इसे मेरी CBC/MCV रिपोर्ट और वर्तमान दवाइयों के साथ देखना चाहिए?"
+      },
+      {
+        id: "creatinine",
+        name: "Serum Creatinine",
+        hiName: "सीरम क्रिएटिनिन (किडनी जाँच)",
+        category: "Kidney Function (KFT)",
+        aliases: ["creatinine", "serum creatinine", "s. creatinine", "sr. creatinine", "creat", "s creatinine"],
+        unit: "mg/dL",
+        low: 0.6,
+        high: 1.3,
+        veryLow: null,
+        veryHigh: 3.0,
+        whatEn: "Creatinine is a normal waste product from muscle activity that healthy kidneys filter out into urine.",
+        whatHi: "क्रिएटिनिन मांसपेशियों के काम करने से बनने वाला एक सामान्य अपशिष्ट (वेस्ट) है जिसे किडनी खून से छानकर बाहर निकालती है।",
+        inRangeEn: "Your Serum Creatinine is within the reference range.",
+        inRangeHi: "आपका सीरम क्रिएटिनिन सामान्य सीमा के भीतर है।",
+        aboveEn: "Your Serum Creatinine is above the reference range. Hydration, heavy muscle mass/exercise, certain painkillers or medicines, and kidney filtering rate (eGFR) are things doctors examine together.",
+        aboveHi: "आपका सीरम क्रिएटिनिन सामान्य सीमा से ऊपर है। पानी की कमी, कुछ दवाइयाँ या किडनी की छानने की क्षमता (eGFR) — डॉक्टर इन सभी को साथ मिलाकर देखते हैं।",
+        belowEn: "Your Serum Creatinine is below the reference range. Lower muscle mass or pregnancy can sometimes produce lower readings; your doctor can confirm if it is significant.",
+        belowHi: "आपका सीरम क्रिएटिनिन सामान्य सीमा से नीचे है। कम मांसपेशी भार (muscle mass) में भी ऐसा हो सकता है — डॉक्टर इसे स्पष्ट कर सकते हैं।",
+        questionEn: "My Creatinine is {status} ({val} {unit}). What is my estimated eGFR, and could hydration or any current medicines be affecting it?",
+        questionHi: "मेरा क्रिएटिनिन ({val} {unit}) सीमा से {statusHi} है। मेरा अनुमानित eGFR क्या है और क्या पानी की कमी या किसी दवाई का इस पर असर हो सकता है?"
+      },
+      {
+        id: "urea",
+        name: "Blood Urea",
+        hiName: "ब्लड यूरिया",
+        category: "Kidney Function (KFT)",
+        aliases: ["urea", "blood urea", "serum urea", "s. urea", "bun", "blood urea nitrogen"],
+        unit: "mg/dL",
+        low: 15,
+        high: 45,
+        veryLow: null,
+        veryHigh: 120,
+        whatEn: "Urea is a waste product formed when your body breaks down protein from food; the kidneys clear it from the blood.",
+        whatHi: "यूरिया भोजन के प्रोटीन के टूटने से बनता है और किडनी इसे खून से छानकर बाहर निकालती है।",
+        inRangeEn: "Your Blood Urea level is within the reference range.",
+        inRangeHi: "आपका ब्लड यूरिया सामान्य सीमा के भीतर है।",
+        aboveEn: "Your Blood Urea is above the reference range. Dehydration, high-protein intake, or kidney filtering changes are commonly reviewed alongside Creatinine.",
+        aboveHi: "आपका ब्लड यूरिया सामान्य सीमा से ऊपर है। कम पानी पीना, अधिक प्रोटीन या किडनी की कार्यप्रणाली के संदर्भ में डॉक्टर इसे क्रिएटिनिन के साथ देखते हैं।",
+        belowEn: "Your Blood Urea is below the reference range. Low protein intake or high fluid intake can sometimes lower urea.",
+        belowHi: "आपका ब्लड यूरिया सामान्य सीमा से नीचे है। अधिक पानी या कम प्रोटीन लेने पर भी ऐसा दिख सकता है।",
+        questionEn: "My Blood Urea is {status} ({val} {unit}). How does it look alongside my Creatinine and hydration level?",
+        questionHi: "मेरा ब्लड यूरिया ({val} {unit}) सीमा से {statusHi} है। क्रिएटिनिन के साथ इसका क्या अर्थ है?"
+      },
+      {
+        id: "sgpt",
+        name: "SGPT (ALT)",
+        hiName: "एसजीपीटी / एएलटी (लिवर एंजाइम)",
+        category: "Liver Function (LFT)",
+        aliases: ["sgpt", "alt", "sgpt/alt", "sgpt (alt)", "alt (sgpt)", "alanine aminotransferase", "alanine transaminase", "s.g.p.t"],
+        unit: "U/L",
+        low: 7,
+        high: 45,
+        veryLow: null,
+        veryHigh: 300,
+        whatEn: "SGPT (also called ALT) is an enzyme found mainly inside liver cells. Blood levels can rise when liver cells are stressed or irritated.",
+        whatHi: "SGPT (जिसे ALT भी कहते हैं) मुख्य रूप से लिवर की कोशिकाओं में पाया जाने वाला एंजाइम है। लिवर पर तनाव होने पर खून में इसका स्तर बढ़ सकता है।",
+        inRangeEn: "Your SGPT (ALT) level is within the reference range.",
+        inRangeHi: "आपका SGPT (ALT) स्तर सामान्य सीमा के भीतर है।",
+        aboveEn: "Your SGPT (ALT) is above the reference range. Doctors consider factors like recent medicines/supplements, fatty liver risk factors, alcohol, viral tests, and SGOT/Bilirubin together.",
+        aboveHi: "आपका SGPT (ALT) सामान्य सीमा से ऊपर है। डॉक्टर इसे SGOT, बिलीरुबिन, हाल की दवाइयों, और खान-पान/जीवनशैली के संदर्भ में देखते हैं।",
+        belowEn: "Your SGPT (ALT) is below the listed lower limit; doctors generally interpret low-normal values in overall context.",
+        belowHi: "आपका SGPT दी गई निचली सीमा से कम है; डॉक्टर इसे पूरी रिपोर्ट के साथ देखते हैं।",
+        questionEn: "My SGPT (ALT) is {status} at {val} {unit}. Could any medicines, supplements, or lifestyle factors be affecting it, and when should it be rechecked?",
+        questionHi: "मेरा SGPT/ALT ({val} {unit}) सीमा से {statusHi} है। क्या किसी दवाई या खान-पान का इस पर असर हो सकता है, और इसे कब दोबारा जाँचना चाहिए?"
+      },
+      {
+        id: "sgot",
+        name: "SGOT (AST)",
+        hiName: "एसजीओटी / एएसटी (एंजाइम)",
+        category: "Liver Function (LFT)",
+        aliases: ["sgot", "ast", "sgot/ast", "sgot (ast)", "ast (sgot)", "aspartate aminotransferase", "aspartate transaminase", "s.g.o.t"],
+        unit: "U/L",
+        low: 8,
+        high: 40,
+        veryLow: null,
+        veryHigh: 300,
+        whatEn: "SGOT (also called AST) is an enzyme found in the liver as well as in muscles and the heart.",
+        whatHi: "SGOT (जिसे AST भी कहते हैं) लिवर के साथ-साथ मांसपेशियों में भी पाया जाने वाला एंजाइम है।",
+        inRangeEn: "Your SGOT (AST) level is within the reference range.",
+        inRangeHi: "आपका SGOT (AST) स्तर सामान्य सीमा के भीतर है।",
+        aboveEn: "Your SGOT (AST) is above the reference range. Because SGOT is present in both liver and muscles, doctors review it alongside SGPT, recent strenuous exercise, and medications.",
+        aboveHi: "आपका SGOT (AST) सामान्य सीमा से ऊपर है। चूँकि यह लिवर और मांसपेशियों दोनों में होता है, डॉक्टर इसे SGPT और हाल के भारी व्यायाम या दवाइयों के साथ देखते हैं।",
+        belowEn: "Your SGOT (AST) is below the listed lower limit; ask your doctor if any follow-up is needed.",
+        belowHi: "आपका SGOT दी गई निचली सीमा से कम है; इस बारे में डॉक्टर से समझें।",
+        questionEn: "My SGOT (AST) is {status} at {val} {unit}. How does the SGOT-to-SGPT pattern look to you?",
+        questionHi: "मेरा SGOT/AST ({val} {unit}) सीमा से {statusHi} है। SGPT के साथ तुलना करने पर इसका क्या मतलब है?"
+      },
+      {
+        id: "bilirubin",
+        name: "Total Bilirubin",
+        hiName: "टोटल बिलीरुबिन",
+        category: "Liver Function (LFT)",
+        aliases: ["bilirubin", "total bilirubin", "t. bilirubin", "serum bilirubin", "bilirubin total", "s. bilirubin"],
+        unit: "mg/dL",
+        low: 0.2,
+        high: 1.2,
+        veryLow: null,
+        veryHigh: 5.0,
+        whatEn: "Bilirubin is a yellow pigment created during the normal breakdown of old red blood cells and processed by the liver.",
+        whatHi: "बिलीरुबिन एक पीला पदार्थ है जो पुरानी लाल रक्त कोशिकाओं के सामान्य रूप से टूटने पर बनता है और लिवर द्वारा प्रोसेस किया जाता है।",
+        inRangeEn: "Your Total Bilirubin level is within the reference range.",
+        inRangeHi: "आपका टोटल बिलीरुबिन सामान्य सीमा के भीतर है।",
+        aboveEn: "Your Total Bilirubin is above the reference range. Doctors typically check direct vs. indirect bilirubin along with SGPT/SGOT, fasting, or harmless inherited variations.",
+        aboveHi: "आपका टोटल बिलीरुबिन सामान्य सीमा से ऊपर है। डॉक्टर आमतौर पर डायरेक्ट/इनडायरेक्ट बिलीरुबिन और अन्य लिवर टेस्ट के साथ इसकी जाँच करते हैं।",
+        belowEn: "Your Bilirubin reading is below the listed range, which your doctor can clarify in context.",
+        belowHi: "आपका बिलीरुबिन दी गई सीमा से नीचे है, डॉक्टर इसे पूरी रिपोर्ट के साथ देखते हैं।",
+        questionEn: "My Total Bilirubin is {status} ({val} {unit}). Should we review Direct and Indirect Bilirubin alongside my other liver tests?",
+        questionHi: "मेरा टोटल बिलीरुबिन ({val} {unit}) सीमा से {statusHi} है। क्या इसके साथ डायरेक्ट/इनडायरेक्ट बिलीरुबिन भी देखना चाहिए?"
+      },
+      {
+        id: "calcium",
+        name: "Serum Calcium",
+        hiName: "सीरम कैल्शियम",
+        category: "Minerals & Electrolytes",
+        aliases: ["calcium", "serum calcium", "total calcium", "s. calcium", "ca", "ca++"],
+        unit: "mg/dL",
+        low: 8.5,
+        high: 10.5,
+        veryLow: 6.5,
+        veryHigh: 13.0,
+        whatEn: "Calcium is an essential mineral in the blood that supports strong bones, muscle contraction, nerve signaling, and heart rhythm.",
+        whatHi: "कैल्शियम हड्डियों की मज़बूती, मांसपेशियों और नसों के सही काम करने के लिए ज़रूरी खनिज है।",
+        inRangeEn: "Your Serum Calcium is within the reference range.",
+        inRangeHi: "आपका सीरम कैल्शियम सामान्य सीमा के भीतर है।",
+        aboveEn: "Your Serum Calcium is above the reference range. Doctors often check Vitamin D, albumin, parathyroid hormone (PTH), and any supplements you take.",
+        aboveHi: "आपका सीरम कैल्शियम सामान्य सीमा से ऊपर है। डॉक्टर इसके साथ विटामिन D, एल्ब्यूमिन और आपके सप्लीमेंट्स की समीक्षा करते हैं।",
+        belowEn: "Your Serum Calcium is below the reference range. Doctors commonly evaluate Vitamin D and blood protein (albumin) levels alongside calcium.",
+        belowHi: "आपका सीरम कैल्शियम सामान्य सीमा से नीचे है। डॉक्टर अक्सर इसे विटामिन D और एल्ब्यूमिन के स्तर के साथ मिलाकर देखते हैं।",
+        questionEn: "My Calcium is {status} ({val} {unit}). Should it be reviewed together with Albumin and Vitamin D?",
+        questionHi: "मेरा कैल्शियम ({val} {unit}) सीमा से {statusHi} है। क्या इसे एल्ब्यूमिन और विटामिन D के साथ देखना चाहिए?"
+      },
+      {
+        id: "sodium",
+        name: "Serum Sodium",
+        hiName: "सीरम सोडियम",
+        category: "Minerals & Electrolytes",
+        aliases: ["sodium", "serum sodium", "s. sodium", "na", "na+"],
+        unit: "mEq/L",
+        low: 135,
+        high: 145,
+        veryLow: 120,
+        veryHigh: 158,
+        whatEn: "Sodium is a key electrolyte that helps maintain fluid balance, blood pressure, and normal nerve and muscle function.",
+        whatHi: "सोडियम एक प्रमुख इलेक्ट्रोलाइट है जो शरीर में पानी का संतुलन, नसों और मांसपेशियों के काम को बनाए रखता है।",
+        inRangeEn: "Your Serum Sodium is within the reference range.",
+        inRangeHi: "आपका सीरम सोडियम सामान्य सीमा के भीतर है।",
+        aboveEn: "Your Serum Sodium is above the reference range. Fluid balance (dehydration), recent vomiting/diarrhea, or certain medications can shift sodium levels.",
+        aboveHi: "आपका सीरम सोडियम सामान्य सीमा से ऊपर है। शरीर में पानी की कमी या कुछ दवाइयों से सोडियम का स्तर बदल सकता है।",
+        belowEn: "Your Serum Sodium is below the reference range. Fluid intake, certain blood pressure medicines (diuretics), or recent illness can affect sodium — doctors review this carefully.",
+        belowHi: "आपका सीरम सोडियम सामान्य सीमा से नीचे है। कुछ ब्लड प्रेशर दवाइयों, पानी के असंतुलन या हाल की बीमारी से यह कम हो सकता है — डॉक्टर इसे ध्यान से देखते हैं।",
+        questionEn: "My Sodium is {status} at {val} {unit}. Could hydration or any of my regular medicines be influencing this?",
+        questionHi: "मेरा सोडियम ({val} {unit}) सीमा से {statusHi} है। क्या पानी के स्तर या किसी नियमित दवाई का इस पर असर हो सकता है?"
+      },
+      {
+        id: "potassium",
+        name: "Serum Potassium",
+        hiName: "सीरम पोटैशियम",
+        category: "Minerals & Electrolytes",
+        aliases: ["potassium", "serum potassium", "s. potassium", "k", "k+"],
+        unit: "mEq/L",
+        low: 3.5,
+        high: 5.1,
+        veryLow: 2.5,
+        veryHigh: 6.0,
+        whatEn: "Potassium is a vital electrolyte that helps nerves send signals and keeps muscles — including the heart muscle — functioning smoothly.",
+        whatHi: "पोटैशियम एक ज़रूरी इलेक्ट्रोलाइट है जो मांसपेशियों (विशेष रूप से हृदय की मांसपेशी) और नसों के सही काम के लिए आवश्यक है।",
+        inRangeEn: "Your Serum Potassium is within the reference range.",
+        inRangeHi: "आपका सीरम पोटैशियम सामान्य सीमा के भीतर है।",
+        aboveEn: "Your Serum Potassium is above the reference range. Because potassium is important for heart rhythm and can also occasionally be elevated due to sample handling (hemolysis), doctors evaluate high readings promptly.",
+        aboveHi: "आपका सीरम पोटैशियम सामान्य सीमा से ऊपर है। यह हृदय की धड़कन के लिए संवेदनशील होता है और कभी-कभी सैंपल हैंडलिंग से भी बढ़ा दिख सकता है — डॉक्टर इसे समय पर देखते हैं।",
+        belowEn: "Your Serum Potassium is below the reference range. Vomiting, loose motions, or certain blood pressure medicines can lower potassium — discuss this promptly with your doctor.",
+        belowHi: "आपका सीरम पोटैशियम सामान्य सीमा से नीचे है। उल्टी-दस्त या कुछ दवाइयों से यह कम हो सकता है — इस पर डॉक्टर से समय पर बात करें।",
+        questionEn: "My Potassium is {status} at {val} {unit}. Should we recheck it promptly to confirm, and could any medications be affecting it?",
+        questionHi: "मेरा पोटैशियम ({val} {unit}) सीमा से {statusHi} है। क्या इसकी पुष्टि के लिए तुरंत दोबारा जाँच करानी चाहिए और क्या किसी दवाई का असर हो सकता है?"
+      },
+      {
+        id: "esr",
+        name: "ESR (Erythrocyte Sedimentation Rate)",
+        hiName: "ईएसआर (सूजन का सामान्य संकेत)",
+        category: "Inflammation Markers",
+        aliases: ["esr", "erythrocyte sedimentation rate", "sed rate"],
+        unit: "mm/hr",
+        low: 0,
+        high: 20,
+        veryLow: null,
+        veryHigh: 100,
+        whatEn: "ESR measures how quickly red blood cells settle in a test tube over one hour. It is a general, non-specific marker that can rise with inflammation in the body.",
+        whatHi: "ESR बताता है कि एक घंटे में लाल रक्त कोशिकाएं कितनी तेजी से नीचे बैठती हैं। यह शरीर में सूजन (इन्फ्लेमेशन) का एक सामान्य संकेत है।",
+        inRangeEn: "Your ESR is within the reference range.",
+        inRangeHi: "आपका ESR सामान्य सीमा के भीतर है।",
+        aboveEn: "Your ESR is above the reference range. ESR alone does not point to a single cause — infections, joint inflammation, low hemoglobin, or age can all raise it, so doctors pair it with symptoms and other tests.",
+        aboveHi: "आपका ESR सामान्य सीमा से ऊपर है। अकेला ESR किसी एक कारण को नहीं बताता — संक्रमण, सूजन या कम हीमोग्लोबिन में भी यह बढ़ सकता है।",
+        belowEn: "Your ESR is below the listed range.",
+        belowHi: "आपका ESR दी गई सीमा से नीचे है।",
+        questionEn: "My ESR is {status} at {val} {unit}. Since ESR is a general marker, what other findings or symptoms should we look at alongside it?",
+        questionHi: "मेरा ESR ({val} {unit}) सीमा से {statusHi} है। चूँकि यह एक सामान्य संकेत है, इसके साथ किन अन्य लक्षणों या टेस्ट पर ध्यान देना चाहिए?"
+      },
+      {
+        id: "crp",
+        name: "CRP (C-Reactive Protein)",
+        hiName: "सीआरपी (सी-रिएक्टिव प्रोटीन)",
+        category: "Inflammation Markers",
+        aliases: ["crp", "c-reactive protein", "c reactive protein", "hs-crp", "hscrp", "quantitative crp"],
+        unit: "mg/L",
+        low: 0,
+        high: 5.0,
+        veryLow: null,
+        veryHigh: 100.0,
+        whatEn: "CRP is a protein made by the liver whose level increases when there is inflammation or infection somewhere in the body.",
+        whatHi: "CRP लिवर द्वारा बनाया जाने वाला एक प्रोटीन है जिसका स्तर शरीर में कहीं सूजन या संक्रमण होने पर बढ़ जाता है।",
+        inRangeEn: "Your CRP level is within the reference range.",
+        inRangeHi: "आपका CRP स्तर सामान्य सीमा के भीतर है।",
+        aboveEn: "Your CRP is above the reference range. CRP is a general indicator of inflammation and does not identify the exact cause by itself — doctors interpret it together with symptoms and other lab results.",
+        aboveHi: "आपका CRP सामान्य सीमा से ऊपर है। यह शरीर में सूजन का सामान्य संकेत है लेकिन अपने आप में कारण नहीं बताता — डॉक्टर इसे लक्षणों और अन्य टेस्ट के साथ देखते हैं।",
+        belowEn: "Your CRP is below the listed range.",
+        belowHi: "आपका CRP दी गई सीमा से नीचे है।",
+        questionEn: "My CRP is {status} at {val} {unit}. What could be contributing to this inflammation marker, and when should it be rechecked?",
+        questionHi: "मेरा CRP ({val} {unit}) सीमा से {statusHi} है। इस बढ़े स्तर के संभावित कारण समझने के लिए क्या देखना चाहिए और इसे कब दोबारा जाँचें?"
+      }
+    ];
+
+    /* =========================================================================
+       3. APP STATE
+       ========================================================================= */
+    let currentLang = "both"; // 'both' | 'en' | 'hi'
+    let currentInputMode = "paste-mode";
+    let lastAnalyzedResults = null;
+    let lastDoctorQuestions = [];
+    let lastComparisonData = null;
+    let isSpeaking = false;
+
+    /* =========================================================================
+       4. UTILITIES
+       ========================================================================= */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function stripDigitCommas(str) {
+      // Normalizes both Indian digit grouping (1,80,000 -> 180000) and Western grouping (180,000 -> 180000)
+      return String(str || "").replace(/(\d),(?=\d)/g, "$1");
+    }
+
+    function formatNum(n) {
+      if (n === null || n === undefined || Number.isNaN(n)) return "";
+      const rounded = Math.round(n * 100) / 100;
+      return String(rounded);
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("global-toast");
+      document.getElementById("toast-message").textContent = msg;
+      el.classList.toggle("error", isError);
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, 6000);
+    }
+
+    function hideToast() {
+      document.getElementById("global-toast").classList.remove("show");
+    }
+
+    function showDeleteConfirmations() {
+      const pEl = document.getElementById("privacy-delete-confirm");
+      const rEl = document.getElementById("results-delete-confirm");
+      if (pEl) pEl.classList.add("show");
+      if (rEl) rEl.classList.add("show");
+    }
+
+    function hideDeleteConfirmations() {
+      const pEl = document.getElementById("privacy-delete-confirm");
+      const rEl = document.getElementById("results-delete-confirm");
+      if (pEl) pEl.classList.remove("show");
+      if (rEl) rEl.classList.remove("show");
+    }
+
+    function setUploadStatus(msg, isError = false) {
+      const el = document.getElementById("upload-status");
+      if (!el) return;
+      if (!msg) {
+        el.textContent = "";
+        el.className = "upload-status";
+        return;
+      }
+      el.textContent = msg;
+      el.className = "upload-status show " + (isError ? "err" : "ok");
+    }
+
+    function normalizeTestKey(name) {
+      return String(name || "")
+        .toLowerCase()
+        .replace(/[\(\)\[\],:;]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function matchKnowledgeBase(rawName) {
+      const clean = normalizeTestKey(rawName);
+      if (!clean) return null;
+
+      // Exact alias match first
+      for (const item of KNOWLEDGE_BASE) {
+        for (const alias of item.aliases) {
+          if (clean === alias) return item;
+        }
+      }
+      // Substring / word boundary match (prefer longest alias)
+      let bestMatch = null;
+      let bestLen = 0;
+      for (const item of KNOWLEDGE_BASE) {
+        for (const alias of item.aliases) {
+          if (alias.length < 2) continue;
+          const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          const re = new RegExp(`(?:^|\\s|\\/|\\-)${escaped}(?:$|\\s|\\/|\\-)`, "i");
+          if (re.test(clean) && alias.length > bestLen) {
+            bestMatch = item;
+            bestLen = alias.length;
+          }
+        }
+      }
+      return bestMatch;
+    }
+
+    /* =========================================================================
+       5. PARSER FOR PASTED LAB REPORT TEXT (WITH INDIAN DIGIT GROUPING SUPPORT)
+       ========================================================================= */
+    function parseRangeText(rangeStr) {
+      if (!rangeStr) return { low: null, high: null, rawRange: "" };
+      // Normalize Indian & Western commas inside numbers before extracting bounds
+      let s = stripDigitCommas(rangeStr)
+        .trim()
+        .replace(/[\(\)\[\]]/g, "")
+        .replace(/ref(?:erence)?\.?\s*(?:range|interval)?\s*:?/i, "")
+        .replace(/normal\s*:?/i, "")
+        .trim();
+      if (!s) return { low: null, high: null, rawRange: "" };
+
+      // Pattern: 150000 - 450000 or 12.0 to 16.0 or 12.0–16.0
+      let m = s.match(/(\d+(?:\.\d+)?)\s*(?:-|–|—|to)\s*(\d+(?:\.\d+)?)/i);
+      if (m) {
+        const low = parseFloat(m[1]);
+        const high = parseFloat(m[2]);
+        return { low, high, rawRange: `${formatNum(low)} – ${formatNum(high)}` };
+      }
+
+      // Pattern: < 200 or <= 200 or up to 200 or below 200
+      m = s.match(/(?:<=?|up\s*to|below|less\s*than)\s*(\d+(?:\.\d+)?)/i);
+      if (m) {
+        const high = parseFloat(m[1]);
+        return { low: null, high, rawRange: `< ${formatNum(high)}` };
+      }
+
+      // Pattern: > 40 or >= 40 or above 40
+      m = s.match(/(?:>=?|above|greater\s*than|more\s*than)\s*(\d+(?:\.\d+)?)/i);
+      if (m) {
+        const low = parseFloat(m[1]);
+        return { low, high: null, rawRange: `> ${formatNum(low)}` };
+      }
+
+      return { low: null, high: null, rawRange: "" };
+    }
+
+    function parsePastedReport(text) {
+      const lines = String(text || "").split(/\r?\n/);
+      const parsed = [];
+      const skipHeaderRegex = /^(?:patient|name|age|sex|gender|date|ref\.?\s*by|doctor|lab|uhid|sample|collected|reported|test\s*name|parameter|investigation|result|complete\s*blood\s*count|lipid\s*profile|liver\s*function|kidney\s*function|thyroid\s*profile|blood\s*test\s*report)\b/i;
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line || /^[-=_*#|]+$/.test(line)) continue;
+
+        // If it looks like a metadata header and has no known test, skip
+        if (skipHeaderRegex.test(line) && !matchKnowledgeBase(line.split(/[:\t|]/)[0])) {
+          continue;
+        }
+
+        // Normalize Indian/Western commas between digits BEFORE extracting any numbers or ranges
+        let working = stripDigitCommas(line).replace(/\t+/g, "  ").replace(/\|/g, "  ");
+
+        // Extract trailing parenthesized/bracketed range if present
+        let extractedRange = { low: null, high: null, rawRange: "" };
+        const parenMatches = [...working.matchAll(/[\(\[]([^\)\]]+)[\)\]]/g)];
+        for (let i = parenMatches.length - 1; i >= 0; i--) {
+          const candidate = parseRangeText(parenMatches[i][1]);
+          if (candidate.low !== null || candidate.high !== null) {
+            extractedRange = candidate;
+            working = working.slice(0, parenMatches[i].index) + " " + working.slice(parenMatches[i].index + parenMatches[i][0].length);
+            break;
+          }
+        }
+
+        // Mask numbers embedded in test names (B12, HbA1c, 25-OH) while preserving string length
+        const testNameRaw = working
+          .replace(/\b25[\s\-\(]*oh\)?/gi, m => "§".repeat(m.length))
+          .replace(/\bb\s*12\b/gi, m => "§".repeat(m.length))
+          .replace(/\bhba1c\b/gi, m => "§".repeat(m.length))
+          .replace(/\ba1c\b/gi, m => "§".repeat(m.length));
+
+        const exactValMatch = testNameRaw.match(/(?:^|[\s:=\-])(\d+(?:\.\d+)?)(?=\s|$|%|\/|[a-zA-Zµμ])/);
+        if (!exactValMatch) continue;
+
+        const valStr = exactValMatch[1];
+        const valPos = exactValMatch.index + exactValMatch[0].indexOf(valStr);
+        const testName = working
+          .slice(0, valPos)
+          .replace(/[:=\-–—]+$/, "")
+          .trim();
+
+        if (!testName || testName.length < 1) continue;
+
+        const value = parseFloat(valStr);
+        if (Number.isNaN(value)) continue;
+
+        let remainder = working.slice(valPos + valStr.length).trim();
+
+        // Check for range inside remainder if not already found in parentheses
+        if (extractedRange.low === null && extractedRange.high === null && remainder) {
+          const rangeInRem = remainder.match(/(?:ref(?:erence)?\.?\s*(?:range)?\s*:?\s*)?((?:<=?|>=?|up\s*to|below|above)\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:-|–|—|to)\s*\d+(?:\.\d+)?)/i);
+          if (rangeInRem) {
+            const parsedRemRange = parseRangeText(rangeInRem[1]);
+            if (parsedRemRange.low !== null || parsedRemRange.high !== null) {
+              extractedRange = parsedRemRange;
+              remainder = remainder.slice(0, rangeInRem.index).trim();
+            }
+          }
+        }
+
+        // Clean unit from what remains (strip trailing status words like High/Low/Normal)
+        let unit = remainder
+          .replace(/\b(high|low|normal|borderline|abnormal|elevated|critical|in\s*range|ref\.?|range)\b/gi, "")
+          .replace(/^[:\-\s]+|[:\-\s]+$/g, "")
+          .trim();
+
+        // Keep only reasonable unit string (up to 2 tokens like "lakh/uL" or "million /uL")
+        const unitTokens = unit.split(/\s+/).filter(Boolean);
+        if (unitTokens.length > 2) {
+          unit = unitTokens.slice(0, 2).join(" ");
+        }
+
+        parsed.push({
+          testName,
+          value,
+          unit,
+          userLow: extractedRange.low,
+          userHigh: extractedRange.high
+        });
+      }
+
+      return parsed;
+    }
+
+    /* =========================================================================
+       5B. FILE UPLOAD PARSER (.TXT AND .CSV, IN-BROWSER VIA FILEREADER)
+       ========================================================================= */
+    function parseCsvLine(line) {
+      const cols = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          cols.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      cols.push(cur.trim());
+      return cols;
+    }
+
+    function parseCsvReportRows(csvText) {
+      const cleanText = String(csvText || "").replace(/^\uFEFF/, "");
+      const lines = cleanText.split(/\r?\n/);
+      const rows = [];
+      let checkedHeader = false;
+
+      for (const rawLine of lines) {
+        if (!rawLine || !rawLine.trim()) continue;
+        const cols = parseCsvLine(rawLine);
+        if (cols.every(c => !c)) continue;
+
+        // Skip header row if detected
+        if (!checkedHeader) {
+          checkedHeader = true;
+          const c0 = (cols[0] || "").toLowerCase();
+          const c1 = (cols[1] || "").toLowerCase();
+          if (/^(test|test\s*name|parameter|name|investigation)$/.test(c0) || /^(value|result|reading)$/.test(c1)) {
+            continue;
+          }
+        }
+
+        const testName = (cols[0] || "").trim();
+        const valRaw = stripDigitCommas(cols[1] || "").trim();
+        const unit = (cols[2] || "").trim();
+        const lowRaw = stripDigitCommas(cols[3] || "").trim();
+        const highRaw = stripDigitCommas(cols[4] || "").trim();
+
+        if (!testName || valRaw === "") continue;
+        const value = parseFloat(valRaw);
+        if (Number.isNaN(value)) continue;
+
+        const userLow = lowRaw !== "" && !Number.isNaN(parseFloat(lowRaw)) ? parseFloat(lowRaw) : null;
+        const userHigh = highRaw !== "" && !Number.isNaN(parseFloat(highRaw)) ? parseFloat(highRaw) : null;
+
+        rows.push({
+          testName,
+          value,
+          unit,
+          userLow,
+          userHigh
+        });
+      }
+      return rows;
+    }
+
+    function switchInputMode(modeId) {
+      currentInputMode = modeId;
+      document.querySelectorAll(".mode-tab").forEach(b => b.classList.toggle("active", b.dataset.mode === modeId));
+      document.querySelectorAll(".input-mode-panel").forEach(p => p.classList.toggle("active", p.id === modeId));
+    }
+
+    function handleReportFileUpload(event) {
+      const fileInput = event.target;
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+
+      hideDeleteConfirmations();
+
+      const fileName = file.name || "";
+      const extMatch = fileName.toLowerCase().match(/\.([a-z0-9]+)$/);
+      const ext = extMatch ? extMatch[1] : "";
+
+      if (ext !== "txt" && ext !== "csv") {
+        const msg = `Unsupported file type (${ext ? "." + ext : "unknown"}). Please upload a .txt or .csv file only. / Kripya sirf .txt ya .csv file upload karein.`;
+        setUploadStatus(msg, true);
+        showToast(msg, true);
+        fileInput.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const content = String(reader.result || "");
+        if (ext === "txt") {
+          document.getElementById("paste-report-input").value = content;
+          switchInputMode("paste-mode");
+          const nonEmptyCount = content.split(/\r?\n/).filter(l => l.trim()).length;
+          const msg = `Loaded ${nonEmptyCount} lines from ${fileName} into Paste Text. Click 'Explain My Report'.`;
+          setUploadStatus(msg, false);
+          showToast(msg);
+        } else {
+          const rows = parseCsvReportRows(content);
+          if (rows.length === 0) {
+            const msg = `No valid test rows found in ${fileName}. Expected CSV columns: test,value,unit,low,high`;
+            setUploadStatus(msg, true);
+            showToast(msg, true);
+            return;
+          }
+          const tbody = document.getElementById("manual-rows-body");
+          tbody.innerHTML = "";
+          rows.forEach(r => addManualRow(r));
+          switchInputMode("manual-mode");
+          const msg = `Loaded ${rows.length} rows from ${fileName}. Click 'Explain My Report'.`;
+          setUploadStatus(msg, false);
+          showToast(msg);
+        }
+      };
+      reader.onerror = () => {
+        const msg = `Could not read ${fileName} locally. Please try again or paste the text directly.`;
+        setUploadStatus(msg, true);
+        showToast(msg, true);
+      };
+      reader.readAsText(file);
+    }
+
+    /* =========================================================================
+       6. ANALYSIS ENGINE (RANGE PRECEDENCE, CRITICAL THRESHOLDS, EXPLANATIONS)
+       ========================================================================= */
+    function resolveFallbackRange(kbItem, value, unit) {
+      if (!kbItem) return null;
+
+      // Special multi-scale handling for Platelets
+      if (kbItem.altScales) {
+        for (const scale of kbItem.altScales) {
+          if (unit && scale.matchUnit.test(unit)) {
+            return { low: scale.low, high: scale.high, veryLow: scale.veryLow, veryHigh: scale.veryHigh, unit: scale.unit };
+          }
+        }
+        // Heuristic by numeric magnitude when unit missing or ambiguous
+        if (value <= 15) {
+          const s = kbItem.altScales[0];
+          return { low: s.low, high: s.high, veryLow: s.veryLow, veryHigh: s.veryHigh, unit: s.unit };
+        }
+        if (value > 15 && value <= 1500) {
+          const s = kbItem.altScales[1];
+          return { low: s.low, high: s.high, veryLow: s.veryLow, veryHigh: s.veryHigh, unit: s.unit };
+        }
+      }
+
+      // Special dual-scale handling for WBC (4.0-11.0 x10^3/uL vs 4000-11000 /uL)
+      if (kbItem.altScale) {
+        const unitIndicatesThousand = unit && /10\^?3|k\/|thousand/i.test(unit);
+        if (unitIndicatesThousand || value <= kbItem.altScale.maxVal) {
+          return {
+            low: kbItem.altScale.low,
+            high: kbItem.altScale.high,
+            veryLow: kbItem.altScale.veryLow,
+            veryHigh: kbItem.altScale.veryHigh,
+            unit: kbItem.altScale.unit
+          };
+        }
+      }
+
+      return {
+        low: kbItem.low,
+        high: kbItem.high,
+        veryLow: kbItem.veryLow,
+        veryHigh: kbItem.veryHigh,
+        unit: kbItem.unit
+      };
+    }
+
+    function checkExplicitCriticalThreshold(rawName, kb, value, unit) {
+      const cleanName = normalizeTestKey(rawName);
+      const u = String(unit || "").toLowerCase().trim();
+      const kbId = kb ? kb.id : "";
+
+      // 1) Haemoglobin / Hb < 7 g/dL
+      if (kbId === "hb" || /\b(hb|hgb|hemoglobin|haemoglobin)\b/.test(cleanName)) {
+        const valGdL = /g\/l\b/.test(u) && !/g\/dl\b/.test(u) ? value / 10 : value;
+        if (valGdL < 7) return true;
+      }
+
+      // 2) Platelets < 50,000 /cumm
+      if (kbId === "platelets" || /\b(platelet|platelets|plt|thrombocytes)\b/.test(cleanName)) {
+        let valPerCumm = value;
+        if (/lakh|lac/.test(u)) {
+          valPerCumm = value * 100000;
+        } else if (/10\^?3|k\/|thousand/.test(u)) {
+          valPerCumm = value * 1000;
+        } else if (!u) {
+          if (value <= 15) valPerCumm = value * 100000;
+          else if (value <= 1500) valPerCumm = value * 1000;
+        }
+        if (valPerCumm < 50000) return true;
+      }
+
+      // 3) Fasting or Random Glucose / Sugar > 300 mg/dL (exclude HbA1c)
+      const isHbA1c = kbId === "hba1c" || /\b(hba1c|a1c|glycated|glycosylated)\b/.test(cleanName);
+      if (!isHbA1c && (kbId === "fasting_glucose" || kbId === "random_glucose" || /\b(glucose|sugar|fbs|fbg|rbs|ppbs)\b/.test(cleanName))) {
+        const valMgDl = /mmol/.test(u) ? value * 18.0182 : value;
+        if (valMgDl > 300) return true;
+      }
+
+      // 4) Potassium > 6 mmol/L (or mEq/L)
+      if (kbId === "potassium" || /\b(potassium|k\+|serum k|s k)\b/.test(cleanName) || cleanName === "k") {
+        if (value > 6) return true;
+      }
+
+      // 5) Creatinine > 3 mg/dL
+      if (kbId === "creatinine" || /\b(creatinine|creat)\b/.test(cleanName)) {
+        const valMgDl = /umol|µmol|μmol/.test(u) ? value / 88.4 : value;
+        if (valMgDl > 3) return true;
+      }
+
+      return false;
+    }
+
+    function formatRangeDisplay(low, high) {
+      if (low !== null && high !== null) return `${formatNum(low)} – ${formatNum(high)}`;
+      if (low === null && high !== null) return `< ${formatNum(high)}`;
+      if (low !== null && high === null) return `> ${formatNum(low)}`;
+      return "Not provided";
+    }
+
+    function analyzeItems(items) {
+      const results = [];
+
+      for (const item of items) {
+        const kb = matchKnowledgeBase(item.testName);
+        const hasUserRange = item.userLow !== null || item.userHigh !== null;
+
+        let low = null;
+        let high = null;
+        let veryLow = null;
+        let veryHigh = null;
+        let rangeSource = "none"; // 'user' | 'common' | 'none'
+        let displayUnit = item.unit || (kb ? kb.unit : "");
+
+        const fallback = resolveFallbackRange(kb, item.value, item.unit);
+
+        if (hasUserRange) {
+          low = item.userLow;
+          high = item.userHigh;
+          rangeSource = "user";
+          if (fallback && kb) {
+            if (fallback.veryLow !== null && low !== null && Math.abs(low - (fallback.low ?? low)) <= Math.max(low * 0.5, 5)) {
+              veryLow = fallback.veryLow;
+            }
+            if (fallback.veryHigh !== null && high !== null && Math.abs(high - (fallback.high ?? high)) <= Math.max(high * 0.5, 5)) {
+              veryHigh = fallback.veryHigh;
+            }
+          }
+        } else if (fallback) {
+          low = fallback.low;
+          high = fallback.high;
+          veryLow = fallback.veryLow;
+          veryHigh = fallback.veryHigh;
+          rangeSource = "common";
+          if (!displayUnit) displayUnit = fallback.unit;
+        }
+
+        // Determine status
+        let status = "unknown"; // 'in-range' | 'above' | 'below' | 'unknown'
+        if (low !== null || high !== null) {
+          if (low !== null && item.value < low) {
+            status = "below";
+          } else if (high !== null && item.value > high) {
+            status = "above";
+          } else {
+            status = "in-range";
+          }
+        }
+
+        // Determine very abnormal flag (explicit normalized critical thresholds + severe fallback bounds)
+        let isVeryAbnormal = checkExplicitCriticalThreshold(item.testName, kb, item.value, displayUnit);
+        if (!isVeryAbnormal) {
+          const isExplicitFive = kb && ["hb", "platelets", "fasting_glucose", "random_glucose", "potassium", "creatinine"].includes(kb.id);
+          if (!isExplicitFive) {
+            if (status === "below" && veryLow !== null && item.value < veryLow) {
+              isVeryAbnormal = true;
+            }
+            if (status === "above" && veryHigh !== null && item.value > veryHigh) {
+              isVeryAbnormal = true;
+            }
+          } else {
+            // Also catch severe low Potassium (< 2.5) or severe low Glucose (< 50)
+            if (status === "below" && veryLow !== null && item.value < veryLow && (kb.id === "potassium" || kb.id === "fasting_glucose" || kb.id === "random_glucose")) {
+              isVeryAbnormal = true;
+            }
+          }
+        }
+
+        // Build plain-language explanation
+        let whatEn, whatHi, meaningEn, meaningHi;
+        const rangeText = formatRangeDisplay(low, high);
+
+        if (kb) {
+          whatEn = kb.whatEn;
+          whatHi = kb.whatHi;
+          if (status === "in-range") {
+            meaningEn = kb.inRangeEn;
+            meaningHi = kb.inRangeHi;
+          } else if (status === "above") {
+            meaningEn = kb.aboveEn;
+            meaningHi = kb.aboveHi;
+          } else if (status === "below") {
+            meaningEn = kb.belowEn;
+            meaningHi = kb.belowHi;
+          } else {
+            meaningEn = "No reference range was available to compare this number against.";
+            meaningHi = "इस मान की तुलना करने के लिए रेफरेंस रेंज उपलब्ध नहीं थी।";
+          }
+          if (rangeSource === "common" && kb.rangeNoteEn) {
+            meaningEn += " " + kb.rangeNoteEn;
+            meaningHi += " " + kb.rangeNoteHi;
+          }
+        } else {
+          // Unrecognized test — safe, informative generic fallback (never dead-end)
+          whatEn = `"${item.testName}" is not in SehatSaathi's built-in test list, so here is how to read any lab value safely against its printed reference range: every lab sets a reference interval based on healthy adults tested on its specific equipment.`;
+          whatHi = `"${item.testName}" हमारे बिल्ट-इन सामान्य टेस्ट की सूची में नहीं है, लेकिन किसी भी लैब टेस्ट को उसकी प्रिंटेड रेफरेंस रेंज से तुलना करके समझा जा सकता है। हर लैब अपनी मशीन और उम्र/लिंग के आधार पर सामान्य सीमा तय करती है।`;
+
+          if (status === "in-range") {
+            meaningEn = `Your reading (${formatNum(item.value)} ${displayUnit}) sits within the reference range (${rangeText}) provided from your report. Your doctor can confirm how it fits your overall checkup.`;
+            meaningHi = `आपका मान (${formatNum(item.value)} ${displayUnit}) आपकी रिपोर्ट की सामान्य सीमा (${rangeText}) के भीतर है। डॉक्टर इसे आपकी पूरी सेहत के संदर्भ में स्पष्ट कर सकते हैं।`;
+          } else if (status === "above") {
+            meaningEn = `Your reading (${formatNum(item.value)} ${displayUnit}) is above the reference range (${rangeText}). A value above range does not by itself tell you the cause — lab methods, timing, medicines, or temporary factors can all play a role. Please review this test with your doctor.`;
+            meaningHi = `आपका मान (${formatNum(item.value)} ${displayUnit}) सामान्य सीमा (${rangeText}) से ऊपर है। केवल एक बढ़ा मान कारण नहीं बताता — इस टेस्ट के अर्थ और अगले कदम के लिए डॉक्टर से चर्चा करें।`;
+          } else if (status === "below") {
+            meaningEn = `Your reading (${formatNum(item.value)} ${displayUnit}) is below the reference range (${rangeText}). A value below range needs clinical context (age, symptoms, other results) from your doctor to interpret properly.`;
+            meaningHi = `आपका मान (${formatNum(item.value)} ${displayUnit}) सामान्य सीमा (${rangeText}) से नीचे है। इसका सही मतलब समझने के लिए अपने डॉक्टर से सलाह लें।`;
+          } else {
+            meaningEn = `Because no reference range was entered for "${item.testName}", check the "Bio. Ref. Interval" column printed on your original lab sheet and compare ${formatNum(item.value)} ${displayUnit} against that range, or ask your doctor what range applies to you.`;
+            meaningHi = `"${item.testName}" के लिए रेफरेंस रेंज दर्ज नहीं थी। कृपया अपनी असली लैब रिपोर्ट पर छपी "Reference Range" देखें और डॉक्टर से समझें।`;
+          }
+        }
+
+        // Visual marker position (0%..100%)
+        let markerPct = 50;
+        if (low !== null && high !== null) {
+          const span = Math.max(high - low, 0.001);
+          if (item.value < low) {
+            const ratio = Math.min((low - item.value) / (span * 0.8), 1);
+            markerPct = Math.max(4, 24 - ratio * 20);
+          } else if (item.value > high) {
+            const ratio = Math.min((item.value - high) / (span * 0.8), 1);
+            markerPct = Math.min(96, 76 + ratio * 20);
+          } else {
+            markerPct = 24 + ((item.value - low) / span) * 52;
+          }
+        } else if (high !== null) {
+          if (item.value <= high) {
+            markerPct = Math.max(26, 26 + (item.value / Math.max(high, 0.1)) * 48);
+          } else {
+            const ratio = Math.min((item.value - high) / Math.max(high * 0.7, 1), 1);
+            markerPct = Math.min(96, 76 + ratio * 20);
+          }
+        } else if (low !== null) {
+          if (item.value >= low) {
+            markerPct = Math.min(74, 30 + ((item.value - low) / Math.max(low, 1)) * 35);
+          } else {
+            const ratio = Math.min((low - item.value) / Math.max(low * 0.6, 1), 1);
+            markerPct = Math.max(4, 24 - ratio * 20);
+          }
+        }
+
+        results.push({
+          rawName: item.testName,
+          displayName: kb ? kb.name : item.testName,
+          hiName: kb ? kb.hiName : item.testName,
+          category: kb ? kb.category : "Other Lab Test",
+          isKnown: Boolean(kb),
+          kb,
+          value: item.value,
+          unit: displayUnit,
+          low,
+          high,
+          rangeDisplay: rangeText,
+          rangeSource,
+          status,
+          isVeryAbnormal,
+          markerPct,
+          whatEn,
+          whatHi,
+          meaningEn,
+          meaningHi
+        });
+      }
+
+      return results;
+    }
+
+    function generateDoctorQuestions(results) {
+      const questions = [];
+      const outOfRange = results.filter(r => r.status === "above" || r.status === "below");
+      const veryAbnormal = results.filter(r => r.isVeryAbnormal);
+
+      if (veryAbnormal.length > 0) {
+        const names = veryAbnormal.map(r => r.displayName).join(", ");
+        questions.push({
+          en: `My report shows a notably out-of-range result for ${names}. How soon should we review this together, and do I need a repeat test to confirm it?`,
+          hi: `मेरी रिपोर्ट में ${names} सामान्य सीमा से काफी अलग है। हमें इस पर कितनी जल्दी बात करनी चाहिए और क्या पुष्टि के लिए दोबारा टेस्ट कराना होगा?`
+        });
+      }
+
+      if (outOfRange.length > 0) {
+        questions.push({
+          en: "Are any of my out-of-range values something to recheck, and when would be the right time to repeat them?",
+          hi: "क्या सीमा से बाहर आए किसी मान को दोबारा जाँचने की ज़रूरत है, और इसे कब दोहराना सही रहेगा?"
+        });
+
+        // Add up to 4 test-specific neutral questions from out-of-range items
+        const prioritized = [
+          ...veryAbnormal,
+          ...outOfRange.filter(r => !r.isVeryAbnormal)
+        ].slice(0, 4);
+
+        for (const r of prioritized) {
+          const statusWordEn = r.status === "above" ? "above range" : "below range";
+          const statusWordHi = r.status === "above" ? "ऊपर" : "नीचे";
+          if (r.kb && r.kb.questionEn) {
+            questions.push({
+              en: r.kb.questionEn
+                .replace("{status}", statusWordEn)
+                .replace("{val}", formatNum(r.value))
+                .replace("{unit}", r.unit || ""),
+              hi: r.kb.questionHi
+                .replace("{statusHi}", statusWordHi)
+                .replace("{val}", formatNum(r.value))
+                .replace("{unit}", r.unit || "")
+            });
+          } else {
+            questions.push({
+              en: `My ${r.displayName} result is ${statusWordEn} at ${formatNum(r.value)} ${r.unit}. What does this test tell us in my case, and does it need follow-up?`,
+              hi: `मेरा ${r.displayName} (${formatNum(r.value)} ${r.unit}) सीमा से ${statusWordHi} है। मेरे मामले में इसका क्या अर्थ है और क्या आगे किसी जाँच की ज़रूरत है?`
+            });
+          }
+        }
+
+        questions.push({
+          en: "Could fasting time, hydration, recent illness, or any medicines/supplements I take have affected these readings?",
+          hi: "क्या खाली पेट रहने के समय, पानी की मात्रा, हाल की किसी तबीयत या मेरी चल रही दवाइयों/सप्लीमेंट्स का इन नतीजों पर असर हो सकता है?"
+        });
+
+        questions.push({
+          en: "Looking at my age, symptoms, and past reports, are there everyday habits or follow-up steps we should focus on before my next visit?",
+          hi: "मेरी उम्र, लक्षणों और पुरानी रिपोर्ट्स को देखते हुए अगली विज़िट से पहले किन दैनिक आदतों या अगले कदमों पर ध्यान देना चाहिए?"
+        });
+      } else {
+        questions.push({
+          en: "All the values entered appear within the listed reference ranges. Considering my age and how I feel, is anything else worth discussing today?",
+          hi: "दर्ज किए गए सभी मान दी गई सामान्य सीमा में दिखते हैं। मेरी उम्र और सेहत के अनुसार क्या आज किसी और बात पर ध्यान देना ज़रूरी है?"
+        });
+        questions.push({
+          en: "How often should I repeat these routine blood tests to keep track of my personal baseline?",
+          hi: "अपनी सेहत का ट्रेंड देखने के लिए मुझे ये सामान्य ब्लड टेस्ट कितने समय बाद दोबारा कराने चाहिए?"
+        });
+        questions.push({
+          en: "If some ranges used were common adult ranges, do my lab's specific age/sex reference ranges change how you view any result?",
+          hi: "यदि कुछ टेस्ट में सामान्य वयस्क रेंज उपयोग हुई है, तो क्या मेरी उम्र या लैब के हिसाब से किसी मान को अलग तरह से देखना चाहिए?"
+        });
+      }
+
+      return questions;
+    }
+
+    /* =========================================================================
+       7. RENDERERS
+       ========================================================================= */
+    function getStatusBadgeHtml(status) {
+      if (status === "in-range") {
+        return `<span class="badge badge-in-range">&#10003; <span class="en-text">IN RANGE</span><span class="en-text hi-sep"> / </span><span class="hi-text">सही सीमा में</span></span>`;
+      }
+      if (status === "above") {
+        return `<span class="badge badge-above">&#9650; <span class="en-text">ABOVE RANGE</span><span class="en-text hi-sep"> / </span><span class="hi-text">सीमा से ऊपर</span></span>`;
+      }
+      if (status === "below") {
+        return `<span class="badge badge-below">&#9660; <span class="en-text">BELOW RANGE</span><span class="en-text hi-sep"> / </span><span class="hi-text">सीमा से नीचे</span></span>`;
+      }
+      return `<span class="badge badge-unknown">&#8226; <span class="en-text">RANGE NEEDED</span><span class="en-text hi-sep"> / </span><span class="hi-text">रेंज दर्ज नहीं</span></span>`;
+    }
+
+    function getProvenanceHtml(source) {
+      if (source === "user") {
+        return `<span class="provenance-tag prov-user"><span class="en-text">Range: from your report</span><span class="en-text hi-sep"> / </span><span class="hi-text">आपकी रिपोर्ट से</span></span>`;
+      }
+      if (source === "common") {
+        return `<span class="provenance-tag prov-common"><span class="en-text">Range: common range used</span><span class="en-text hi-sep"> / </span><span class="hi-text">सामान्य रेंज उपयोग</span></span>`;
+      }
+      return `<span class="provenance-tag prov-none"><span class="en-text">Range: not provided</span><span class="en-text hi-sep"> / </span><span class="hi-text">रेंज उपलब्ध नहीं</span></span>`;
+    }
+
+    function renderResults(results, questions) {
+      hideDeleteConfirmations();
+      const section = document.getElementById("results-section");
+      section.classList.add("visible");
+
+      // Print timestamp
+      document.getElementById("print-timestamp").textContent = "Generated locally on " + new Date().toLocaleString();
+
+      // Prominent RED critical-value banner ABOVE results (before summary table)
+      const criticalItems = results.filter(r => r.isVeryAbnormal);
+      const critBanner = document.getElementById("critical-values-banner");
+      const critList = document.getElementById("critical-values-list");
+      if (criticalItems.length > 0) {
+        critList.innerHTML = criticalItems.map(r => `
+          <li>${escapeHtml(r.displayName)}: ${escapeHtml(formatNum(r.value))} ${escapeHtml(r.unit || "")} (${r.status === "below" ? "Below range" : "Above range"})</li>
+        `).join("");
+        critBanner.classList.add("show");
+      } else {
+        critList.innerHTML = "";
+        critBanner.classList.remove("show");
+      }
+
+      // Stats
+      const total = results.length;
+      const inRangeCount = results.filter(r => r.status === "in-range").length;
+      const aboveCount = results.filter(r => r.status === "above").length;
+      const belowCount = results.filter(r => r.status === "below").length;
+      const promptCount = criticalItems.length;
+
+      document.getElementById("results-stats").innerHTML = `
+        <div class="stat-box stat-teal">
+          <div class="stat-num">${total}</div>
+          <div class="stat-label"><span class="en-text">Tests Reviewed</span><span class="en-text hi-sep"> / </span><span class="hi-text">कुल टेस्ट</span></div>
+        </div>
+        <div class="stat-box stat-green">
+          <div class="stat-num">${inRangeCount}</div>
+          <div class="stat-label"><span class="en-text">In Range</span><span class="en-text hi-sep"> / </span><span class="hi-text">सही सीमा में</span></div>
+        </div>
+        <div class="stat-box stat-amber">
+          <div class="stat-num">${aboveCount}</div>
+          <div class="stat-label"><span class="en-text">Above Range</span><span class="en-text hi-sep"> / </span><span class="hi-text">सीमा से ऊपर</span></div>
+        </div>
+        <div class="stat-box stat-red">
+          <div class="stat-num">${belowCount}</div>
+          <div class="stat-label"><span class="en-text">Below Range</span><span class="en-text hi-sep"> / </span><span class="hi-text">सीमा से नीचे</span></div>
+        </div>
+        ${promptCount > 0 ? `
+        <div class="stat-box stat-red" style="background:#fef2f2;border-color:#fca5a5;">
+          <div class="stat-num">${promptCount}</div>
+          <div class="stat-label"><span class="en-text">Discuss Promptly</span><span class="en-text hi-sep"> / </span><span class="hi-text">तुरंत चर्चा करें</span></div>
+        </div>` : ""}
+      `;
+
+      // Summary Table
+      const tbody = document.getElementById("summary-table-body");
+      tbody.innerHTML = results.map(r => `
+        <tr>
+          <td>
+            <strong>${escapeHtml(r.displayName)}</strong>
+            ${r.rawName.toLowerCase() !== r.displayName.toLowerCase() ? `<div style="font-size:0.78rem;color:var(--slate-500);">Input: ${escapeHtml(r.rawName)}</div>` : ""}
+          </td>
+          <td class="val-strong">${escapeHtml(formatNum(r.value))}</td>
+          <td>${escapeHtml(r.unit || "—")}</td>
+          <td>
+            <div>${escapeHtml(r.rangeDisplay)}</div>
+            <div>${getProvenanceHtml(r.rangeSource)}</div>
+          </td>
+          <td>
+            ${getStatusBadgeHtml(r.status)}
+            ${r.isVeryAbnormal ? `<div style="font-size:0.75rem;color:#991b1b;font-weight:800;margin-top:4px;">&#9888; Discuss promptly</div>` : ""}
+          </td>
+        </tr>
+      `).join("");
+
+      // Detailed Explanation Cards
+      const expContainer = document.getElementById("explanations-container");
+      expContainer.innerHTML = results.map(r => `
+        <article class="test-card status-${r.status}">
+          <div class="test-card-top">
+            <div class="test-name-block">
+              <h3>
+                <span class="en-text">${escapeHtml(r.displayName)}</span>
+                <span class="en-text hi-sep"> &mdash; </span>
+                <span class="hi-text">${escapeHtml(r.hiName)}</span>
+              </h3>
+              <div class="test-meta">
+                <span class="cat-tag">${escapeHtml(r.category)}</span>
+                ${getProvenanceHtml(r.rangeSource)}
+                ${getStatusBadgeHtml(r.status)}
+              </div>
+            </div>
+            <div class="test-reading">
+              <div class="test-reading-val">${escapeHtml(formatNum(r.value))} <span style="font-size:0.86rem;font-weight:600;color:var(--slate-600);">${escapeHtml(r.unit)}</span></div>
+              <div class="test-reading-range">Ref: ${escapeHtml(r.rangeDisplay)} ${escapeHtml(r.unit)}</div>
+            </div>
+          </div>
+
+          ${r.status !== "unknown" ? `
+          <div class="range-viz" aria-hidden="true">
+            <div class="range-track">
+              <div class="range-marker" style="left:${r.markerPct.toFixed(1)}%;"></div>
+            </div>
+            <div class="range-labels">
+              <span>Below range</span>
+              <span>In range (${escapeHtml(r.rangeDisplay)})</span>
+              <span>Above range</span>
+            </div>
+          </div>` : ""}
+
+          ${r.isVeryAbnormal ? `
+          <div class="prompt-doctor-alert" role="alert">
+            <span>&#9888;&#65039;</span>
+            <div>
+              <strong>Please discuss this result with your doctor promptly / Kripya is result par apne doctor se turant baat karein</strong>
+            </div>
+          </div>` : ""}
+
+          <div class="exp-block">
+            <p style="margin:0 0 6px;">
+              <strong><span class="en-text">What this test checks:</span><span class="en-text hi-sep"> / </span><span class="hi-text">यह टेस्ट क्या देखता है:</span></strong><br />
+              <span class="en-text">${escapeHtml(r.whatEn)}</span>
+              <span class="hi-text hi-line" style="display:block;">${escapeHtml(r.whatHi)}</span>
+            </p>
+            <p style="margin:8px 0 0;">
+              <strong><span class="en-text">What your value means:</span><span class="en-text hi-sep"> / </span><span class="hi-text">आपके मान का मतलब:</span></strong><br />
+              <span class="en-text">${escapeHtml(r.meaningEn)}</span>
+              <span class="hi-text hi-line" style="display:block;">${escapeHtml(r.meaningHi)}</span>
+            </p>
+          </div>
+        </article>
+      `).join("");
+
+      // Doctor Questions
+      const qList = document.getElementById("doctor-questions-list");
+      qList.innerHTML = questions.map(q => `
+        <li>
+          <div class="en-text"><strong>${escapeHtml(q.en)}</strong></div>
+          <div class="hi-text" style="margin-top:3px;color:var(--slate-700);">${escapeHtml(q.hi)}</div>
+        </li>
+      `).join("");
+
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    /* =========================================================================
+       8. MANUAL STRUCTURED ENTRY ROWS
+       ========================================================================= */
+    function addManualRow(data = {}) {
+      const tbody = document.getElementById("manual-rows-body");
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="text" class="m-name" list="known-tests-datalist" placeholder="e.g. Hemoglobin (Hb)" value="${escapeHtml(data.testName || "")}" aria-label="Test Name" /></td>
+        <td><input type="number" step="any" class="m-val" placeholder="e.g. 10.6" value="${data.value !== undefined && data.value !== "" ? escapeHtml(data.value) : ""}" aria-label="Value" /></td>
+        <td><input type="text" class="m-unit" placeholder="e.g. g/dL" value="${escapeHtml(data.unit || "")}" aria-label="Unit" /></td>
+        <td><input type="number" step="any" class="m-low" placeholder="Optional" value="${data.userLow !== undefined && data.userLow !== null && data.userLow !== "" ? escapeHtml(data.userLow) : ""}" aria-label="Range Low" /></td>
+        <td><input type="number" step="any" class="m-high" placeholder="Optional" value="${data.userHigh !== undefined && data.userHigh !== null && data.userHigh !== "" ? escapeHtml(data.userHigh) : ""}" aria-label="Range High" /></td>
+        <td><button type="button" class="remove-row-btn" title="Remove row">Remove</button></td>
+      `;
+
+      // Auto-fill common unit when user selects a known test and unit is empty
+      const nameInput = tr.querySelector(".m-name");
+      const unitInput = tr.querySelector(".m-unit");
+      nameInput.addEventListener("change", () => {
+        if (!unitInput.value.trim()) {
+          const kb = matchKnowledgeBase(nameInput.value);
+          if (kb) unitInput.value = kb.unit;
+        }
+      });
+
+      tr.querySelector(".remove-row-btn").addEventListener("click", () => {
+        if (tbody.children.length > 1) {
+          tr.remove();
+        } else {
+          tr.querySelectorAll("input").forEach(inp => (inp.value = ""));
+        }
+      });
+
+      tbody.appendChild(tr);
+    }
+
+    function readManualRows() {
+      const rows = document.querySelectorAll("#manual-rows-body tr");
+      const items = [];
+      rows.forEach(tr => {
+        const testName = tr.querySelector(".m-name").value.trim();
+        const valRaw = stripDigitCommas(tr.querySelector(".m-val").value).trim();
+        const unit = tr.querySelector(".m-unit").value.trim();
+        const lowRaw = stripDigitCommas(tr.querySelector(".m-low").value).trim();
+        const highRaw = stripDigitCommas(tr.querySelector(".m-high").value).trim();
+
+        if (!testName || valRaw === "") return;
+        const value = parseFloat(valRaw);
+        if (Number.isNaN(value)) return;
+
+        items.push({
+          testName,
+          value,
+          unit,
+          userLow: lowRaw !== "" && !Number.isNaN(parseFloat(lowRaw)) ? parseFloat(lowRaw) : null,
+          userHigh: highRaw !== "" && !Number.isNaN(parseFloat(highRaw)) ? parseFloat(highRaw) : null
+        });
+      });
+      return items;
+    }
+
+    /* =========================================================================
+       9. SAMPLE DATA (CBC + LIPID + GLUCOSE + THYROID/VITAMIN, INDIAN GROUPING)
+       ========================================================================= */
+    const SAMPLE_REPORT_TEXT = `Hemoglobin (Hb)      10.6       g/dL      12.0 - 16.0
+WBC Count            7,400      /cumm     4,000 - 11,000
+Platelet Count       1,80,000   /cumm     1,50,000 - 4,50,000
+MCV                  76         fL        80 - 100
+Fasting Glucose      118        mg/dL     70 - 99
+HbA1c                6.4        %         4.0 - 5.6
+Total Cholesterol    226        mg/dL     < 200
+LDL Cholesterol      148        mg/dL     < 100
+HDL Cholesterol      36         mg/dL     > 40
+Triglycerides        195        mg/dL     < 150
+TSH                  5.6        uIU/mL
+Vitamin D            18.0       ng/mL     30 - 100
+Creatinine           0.9        mg/dL     0.6 - 1.3
+SGPT (ALT)           54         U/L`;
+
+    const SAMPLE_MANUAL_ROWS = [
+      { testName: "Hemoglobin (Hb)", value: 10.6, unit: "g/dL", userLow: 12.0, userHigh: 16.0 },
+      { testName: "WBC Count", value: 7400, unit: "/cumm", userLow: 4000, userHigh: 11000 },
+      { testName: "Platelet Count", value: 180000, unit: "/cumm", userLow: 150000, userHigh: 450000 },
+      { testName: "Fasting Blood Glucose", value: 118, unit: "mg/dL", userLow: 70, userHigh: 99 },
+      { testName: "HbA1c", value: 6.4, unit: "%", userLow: 4.0, userHigh: 5.6 },
+      { testName: "Total Cholesterol", value: 226, unit: "mg/dL", userLow: "", userHigh: 200 },
+      { testName: "LDL Cholesterol", value: 148, unit: "mg/dL", userLow: "", userHigh: 100 },
+      { testName: "HDL Cholesterol", value: 36, unit: "mg/dL", userLow: 40, userHigh: "" },
+      { testName: "Triglycerides", value: 195, unit: "mg/dL", userLow: "", userHigh: 150 },
+      { testName: "Vitamin D", value: 18.0, unit: "ng/mL", userLow: "", userHigh: "" }
+    ];
+
+    const SAMPLE_COMPARE_1 = `Hemoglobin (Hb)      10.2       g/dL      12.0 - 16.0
+Platelet Count       1,65,000   /cumm     1,50,000 - 4,50,000
+Fasting Glucose      126        mg/dL     70 - 99
+HbA1c                6.8        %         4.0 - 5.6
+LDL Cholesterol      162        mg/dL     < 100
+HDL Cholesterol      34         mg/dL     > 40
+Triglycerides        220        mg/dL     < 150
+TSH                  6.1        uIU/mL    0.4 - 4.2
+Vitamin D            18.0       ng/mL     30 - 100`;
+
+    const SAMPLE_COMPARE_2 = `Hemoglobin (Hb)      11.8       g/dL      12.0 - 16.0
+Platelet Count       1,95,000   /cumm     1,50,000 - 4,50,000
+Fasting Glucose      108        mg/dL     70 - 99
+HbA1c                6.1        %         4.0 - 5.6
+LDL Cholesterol      134        mg/dL     < 100
+HDL Cholesterol      42         mg/dL     > 40
+Triglycerides        168        mg/dL     < 150
+TSH                  4.0        uIU/mL    0.4 - 4.2
+Vitamin D            34.0       ng/mL     30 - 100`;
+
+    /* =========================================================================
+       10. COMPARE TWO REPORTS
+       ========================================================================= */
+    function runComparison() {
+      const t1 = document.getElementById("compare-text-1").value.trim();
+      const t2 = document.getElementById("compare-text-2").value.trim();
+      const d1 = document.getElementById("compare-date-1").value || "Report 1";
+      const d2 = document.getElementById("compare-date-2").value || "Report 2";
+
+      const p1 = analyzeItems(parsePastedReport(t1));
+      const p2 = analyzeItems(parsePastedReport(t2));
+
+      if (p1.length === 0 || p2.length === 0) {
+        showToast("Please paste valid blood test lines in both Report 1 and Report 2 boxes.", true);
+        return;
+      }
+
+      const map1 = new Map();
+      p1.forEach(r => map1.set(r.kb ? r.kb.id : normalizeTestKey(r.rawName), r));
+      const map2 = new Map();
+      p2.forEach(r => map2.set(r.kb ? r.kb.id : normalizeTestKey(r.rawName), r));
+
+      const allKeys = new Set([...map1.keys(), ...map2.keys()]);
+      const rows = [];
+
+      allKeys.forEach(key => {
+        const r1 = map1.get(key) || null;
+        const r2 = map2.get(key) || null;
+        const label = (r2 || r1).displayName;
+        const unit = (r2 || r1).unit || "";
+
+        let delta = null;
+        let pct = null;
+        let direction = "single"; // 'up' | 'down' | 'same' | 'single'
+        if (r1 && r2) {
+          delta = r2.value - r1.value;
+          pct = r1.value !== 0 ? (delta / r1.value) * 100 : null;
+          if (Math.abs(delta) < 0.001) direction = "same";
+          else if (delta > 0) direction = "up";
+          else direction = "down";
+        }
+
+        rows.push({ label, unit, r1, r2, delta, pct, direction });
+      });
+
+      lastComparisonData = { d1, d2, rows };
+      renderComparison(lastComparisonData);
+    }
+
+    function renderComparison(data) {
+      const card = document.getElementById("compare-results-card");
+      card.style.display = "block";
+      document.getElementById("compare-results-title").textContent = `Comparison: ${data.d1} → ${data.d2}`;
+      document.getElementById("cmp-col-1").textContent = data.d1;
+      document.getElementById("cmp-col-2").textContent = data.d2;
+
+      const tbody = document.getElementById("compare-table-body");
+      tbody.innerHTML = data.rows.map(row => {
+        let changeHtml = `<span class="trend-same">— (only in one report)</span>`;
+        if (row.direction === "up") {
+          const pctStr = row.pct !== null ? ` (+${Math.abs(row.pct).toFixed(1)}%)` : "";
+          changeHtml = `<span class="trend-up">&#9650; +${formatNum(row.delta)} ${escapeHtml(row.unit)}${pctStr}</span>`;
+        } else if (row.direction === "down") {
+          const pctStr = row.pct !== null ? ` (-${Math.abs(row.pct).toFixed(1)}%)` : "";
+          changeHtml = `<span class="trend-down">&#9660; ${formatNum(row.delta)} ${escapeHtml(row.unit)}${pctStr}</span>`;
+        } else if (row.direction === "same") {
+          changeHtml = `<span class="trend-same">&#9679; No change (0)</span>`;
+        }
+
+        const latest = row.r2 || row.r1;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(row.label)}</strong></td>
+            <td>${row.r1 ? `${formatNum(row.r1.value)} ${escapeHtml(row.r1.unit)}` : "—"}</td>
+            <td class="val-strong">${row.r2 ? `${formatNum(row.r2.value)} ${escapeHtml(row.r2.unit)}` : "—"}</td>
+            <td>${changeHtml}</td>
+            <td>${getStatusBadgeHtml(latest.status)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    /* =========================================================================
+       11. EXPORT (.TXT), COPY SUMMARY, PRINT & READ ALOUD (SPEECH SYNTHESIS)
+       ========================================================================= */
+    function buildPlainTextExport(results, questions) {
+      const lines = [];
+      lines.push("================================================================");
+      lines.push("SEHATSAATHI — BLOOD TEST REPORT EXPLANATION");
+      lines.push("Generated locally on: " + new Date().toLocaleString());
+      lines.push("================================================================");
+      lines.push("DISCLAIMER:");
+      lines.push("This is information only, not a diagnosis and not a substitute for a doctor.");
+      lines.push("Yeh sirf jaankari hai, doctor ki salah ka vikalp nahi hai.");
+      lines.push("================================================================");
+
+      const criticalItems = results.filter(r => r.isVeryAbnormal);
+      if (criticalItems.length > 0) {
+        lines.push("");
+        lines.push("*** Please discuss this result with your doctor promptly / Kripya is result par apne doctor se turant baat karein ***");
+        criticalItems.forEach(r => {
+          lines.push(`  - ${r.displayName}: ${formatNum(r.value)} ${r.unit}`);
+        });
+      }
+
+      lines.push("");
+      lines.push("1. SUMMARY TABLE");
+      lines.push("----------------------------------------------------------------");
+      results.forEach(r => {
+        const statusLabel = r.status === "in-range" ? "IN RANGE" : r.status === "above" ? "ABOVE RANGE" : r.status === "below" ? "BELOW RANGE" : "RANGE NEEDED";
+        const srcLabel = r.rangeSource === "user" ? "Range: from your report" : r.rangeSource === "common" ? "Range: common range used" : "Range: not provided";
+        lines.push(`- ${r.displayName}: ${formatNum(r.value)} ${r.unit} | Ref: ${r.rangeDisplay} (${srcLabel}) | Status: ${statusLabel}${r.isVeryAbnormal ? " [DISCUSS WITH DOCTOR PROMPTLY]" : ""}`);
+      });
+
+      lines.push("");
+      lines.push("2. PLAIN-LANGUAGE EXPLANATIONS");
+      lines.push("----------------------------------------------------------------");
+      results.forEach((r, idx) => {
+        const srcLabel = r.rangeSource === "user" ? "Range: from your report" : r.rangeSource === "common" ? "Range: common range used" : "Range: not provided";
+        lines.push(`${idx + 1}) ${r.displayName} (${r.hiName})`);
+        lines.push(`   Your Value: ${formatNum(r.value)} ${r.unit} | Reference Range: ${r.rangeDisplay} (${srcLabel})`);
+        if (r.isVeryAbnormal) {
+          lines.push("   *** Please discuss this result with your doctor promptly / Kripya is result par apne doctor se turant baat karein ***");
+        }
+        lines.push(`   What it checks (EN): ${r.whatEn}`);
+        lines.push(`   Yeh kya dekhta hai (HI): ${r.whatHi}`);
+        lines.push(`   What your value means (EN): ${r.meaningEn}`);
+        lines.push(`   Aapke maan ka matlab (HI): ${r.meaningHi}`);
+        lines.push("");
+      });
+
+      lines.push("3. NEUTRAL QUESTIONS TO ASK YOUR DOCTOR");
+      lines.push("----------------------------------------------------------------");
+      questions.forEach((q, idx) => {
+        lines.push(`${idx + 1}. ${q.en}`);
+        lines.push(`   ${q.hi}`);
+      });
+
+      lines.push("");
+      lines.push("================================================================");
+      lines.push("This is information only, not a diagnosis and not a substitute for a doctor.");
+      lines.push("Yeh sirf jaankari hai, doctor ki salah ka vikalp nahi hai.");
+      lines.push("================================================================");
+      return lines.join("\n");
+    }
+
+    function downloadTxtExplanation() {
+      if (!lastAnalyzedResults || lastAnalyzedResults.length === 0) return;
+      const content = buildPlainTextExport(lastAnalyzedResults, lastDoctorQuestions);
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `SehatSaathi-Report-Explanation-${today}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Explanation downloaded as .txt file.");
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      isSpeaking = false;
+      document.getElementById("tts-icon").innerHTML = "&#128266;";
+      document.getElementById("tts-label").textContent = "Read Aloud / सुनें";
+    }
+
+    function toggleReadAloud() {
+      if (!("speechSynthesis" in window)) {
+        showToast("Read Aloud (speech synthesis) is not supported in this browser.", true);
+        return;
+      }
+
+      if (isSpeaking) {
+        stopSpeech();
+        return;
+      }
+
+      if (!lastAnalyzedResults || lastAnalyzedResults.length === 0) return;
+
+      const parts = [];
+      if (currentLang === "hi") {
+        parts.push("यह सिर्फ जानकारी है, डॉक्टर की सलाह का विकल्प नहीं है।");
+        lastAnalyzedResults.forEach(r => {
+          const st = r.status === "in-range" ? "सही सीमा में है" : r.status === "above" ? "सीमा से ऊपर है" : r.status === "below" ? "सीमा से नीचे है" : "की रेंज उपलब्ध नहीं है";
+          parts.push(`${r.hiName}, आपका मान ${formatNum(r.value)} ${r.unit} है, जो ${st}। ${r.meaningHi}`);
+          if (r.isVeryAbnormal) parts.push("कृपया इस रिजल्ट पर अपने डॉक्टर से तुरंत बात करें।");
+        });
+      } else {
+        parts.push("This is information only, not a diagnosis and not a substitute for a doctor.");
+        lastAnalyzedResults.forEach(r => {
+          const st = r.status === "in-range" ? "in range" : r.status === "above" ? "above range" : r.status === "below" ? "below range" : "missing a reference range";
+          parts.push(`${r.displayName}: your value is ${formatNum(r.value)} ${r.unit}, which is ${st}. ${r.meaningEn}`);
+          if (r.isVeryAbnormal) parts.push("Please discuss this result with your doctor promptly.");
+        });
+      }
+
+      const utter = new SpeechSynthesisUtterance(parts.join(" "));
+      const voices = window.speechSynthesis.getVoices();
+      const targetLang = currentLang === "hi" ? "hi-IN" : "en-IN";
+      const matchedVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(targetLang.toLowerCase())) ||
+                           voices.find(v => v.lang && v.lang.toLowerCase().startsWith(currentLang === "hi" ? "hi" : "en"));
+      if (matchedVoice) utter.voice = matchedVoice;
+      utter.lang = targetLang;
+      utter.rate = 0.96;
+
+      utter.onend = () => stopSpeech();
+      utter.onerror = () => stopSpeech();
+
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+      isSpeaking = true;
+      document.getElementById("tts-icon").innerHTML = "&#9209;&#65039;";
+      document.getElementById("tts-label").textContent = "Stop Reading / रोकें";
+    }
+
+    /* =========================================================================
+       12. DELETE ALL USER DATA (PRIVACY CONTROL)
+       ========================================================================= */
+    function deleteAllUserData() {
+      stopSpeech();
+
+      // Clear paste input & file upload input/status
+      document.getElementById("paste-report-input").value = "";
+      const fileInput = document.getElementById("report-file-input");
+      if (fileInput) fileInput.value = "";
+      setUploadStatus("");
+
+      // Reset manual table to 3 clean empty rows
+      const manualBody = document.getElementById("manual-rows-body");
+      manualBody.innerHTML = "";
+      addManualRow();
+      addManualRow();
+      addManualRow();
+
+      // Clear results & critical banner
+      lastAnalyzedResults = null;
+      lastDoctorQuestions = [];
+      document.getElementById("results-section").classList.remove("visible");
+      document.getElementById("critical-values-banner").classList.remove("show");
+      document.getElementById("critical-values-list").innerHTML = "";
+      document.getElementById("results-stats").innerHTML = "";
+      document.getElementById("summary-table-body").innerHTML = "";
+      document.getElementById("explanations-container").innerHTML = "";
+      document.getElementById("doctor-questions-list").innerHTML = "";
+
+      // Clear compare tab
+      lastComparisonData = null;
+      document.getElementById("compare-date-1").value = "";
+      document.getElementById("compare-date-2").value = "";
+      document.getElementById("compare-text-1").value = "";
+      document.getElementById("compare-text-2").value = "";
+      document.getElementById("compare-results-card").style.display = "none";
+      document.getElementById("compare-table-body").innerHTML = "";
+
+      // Clear any browser storage defensively
+      try { localStorage.clear(); } catch (e) {}
+      try { sessionStorage.clear(); } catch (e) {}
+
+      // Show visible inline confirmations (in Privacy section and near Results area) + toast
+      showDeleteConfirmations();
+      showToast("Your data has been deleted. / Aapka data delete kar diya gaya hai.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* =========================================================================
+       13. EVENT WIRING & INITIALIZATION
+       ========================================================================= */
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.body.classList.remove("lang-both", "lang-en-only", "lang-hi-only");
+      if (lang === "en") document.body.classList.add("lang-en-only");
+      else if (lang === "hi") document.body.classList.add("lang-hi-only");
+      else document.body.classList.add("lang-both");
+
+      // Toggle separators
+      document.querySelectorAll(".hi-sep").forEach(sep => {
+        sep.style.display = lang === "both" ? "inline" : "none";
+      });
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+
+      if (isSpeaking) stopSpeech();
+    }
+
+    function copyTextToClipboard(text, btnEl, defaultLabel, copiedLabel = "✓ Copied!", toastMsg = "Copied to clipboard!") {
+      const done = () => {
+        if (btnEl) {
+          btnEl.textContent = copiedLabel;
+          setTimeout(() => { btnEl.innerHTML = defaultLabel; }, 2000);
+        }
+        showToast(toastMsg);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    function initApp() {
+      // Populate Prompt Lab verbatim
+      document.getElementById("prompt-explainer").textContent = SYSTEM_PROMPTS.explainer;
+      document.getElementById("prompt-summary").textContent = SYSTEM_PROMPTS.summary;
+      document.getElementById("prompt-questions").textContent = SYSTEM_PROMPTS.questions;
+
+      // Populate datalist for manual entry autocomplete
+      const dl = document.getElementById("known-tests-datalist");
+      KNOWLEDGE_BASE.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item.name;
+        dl.appendChild(opt);
+      });
+
+      // Initialize 3 blank rows in manual entry
+      addManualRow();
+      addManualRow();
+      addManualRow();
+
+      // File upload listener (.txt / .csv)
+      document.getElementById("report-file-input").addEventListener("change", handleReportFileUpload);
+
+      // Main Navigation Tabs
+      document.querySelectorAll(".nav-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          const targetId = tab.dataset.target;
+          document.querySelectorAll(".nav-tab").forEach(t => {
+            t.classList.toggle("active", t === tab);
+            t.setAttribute("aria-selected", t === tab ? "true" : "false");
+          });
+          document.querySelectorAll(".section-panel").forEach(sec => {
+            sec.classList.toggle("active", sec.id === targetId);
+          });
+        });
+      });
+
+      // Input Mode Tabs
+      document.querySelectorAll(".mode-tab").forEach(btn => {
+        btn.addEventListener("click", () => switchInputMode(btn.dataset.mode));
+      });
+
+      // Language Toggle
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+      });
+
+      // Add Row
+      document.getElementById("add-row-btn").addEventListener("click", () => addManualRow());
+
+      // Load Sample Report (fills active mode + mirrors into the other mode for easy exploration)
+      document.getElementById("load-sample-btn").addEventListener("click", () => {
+        hideDeleteConfirmations();
+        document.getElementById("paste-report-input").value = SAMPLE_REPORT_TEXT;
+        const tbody = document.getElementById("manual-rows-body");
+        tbody.innerHTML = "";
+        SAMPLE_MANUAL_ROWS.forEach(row => addManualRow(row));
+        showToast("Sample CBC + Lipid + Glucose report loaded! Click 'Explain My Report' to view results.");
+      });
+
+      // Explain My Report
+      document.getElementById("explain-btn").addEventListener("click", () => {
+        stopSpeech();
+        hideDeleteConfirmations();
+        let items = [];
+        if (currentInputMode === "paste-mode") {
+          const raw = document.getElementById("paste-report-input").value.trim();
+          if (!raw) {
+            showToast("Please paste your lab report text, upload a file, or click 'Load Sample Report' first.", true);
+            return;
+          }
+          items = parsePastedReport(raw);
+          if (items.length === 0) {
+            showToast("Could not detect any test value lines. Try format like: Platelet Count: 1,80,000 /cumm (1,50,000 - 4,50,000)", true);
+            return;
+          }
+        } else {
+          items = readManualRows();
+          if (items.length === 0) {
+            showToast("Please enter at least one test name and numeric value, or click 'Load Sample Report'.", true);
+            return;
+          }
+        }
+
+        lastAnalyzedResults = analyzeItems(items);
+        lastDoctorQuestions = generateDoctorQuestions(lastAnalyzedResults);
+        renderResults(lastAnalyzedResults, lastDoctorQuestions);
+      });
+
+      // Clear Inputs only
+      document.getElementById("clear-inputs-btn").addEventListener("click", () => {
+        document.getElementById("paste-report-input").value = "";
+        const fileInput = document.getElementById("report-file-input");
+        if (fileInput) fileInput.value = "";
+        setUploadStatus("");
+        const tbody = document.getElementById("manual-rows-body");
+        tbody.innerHTML = "";
+        addManualRow();
+        addManualRow();
+        addManualRow();
+        showToast("Input fields cleared.");
+      });
+
+      // Copy Summary, Print, Download, Read Aloud, Copy Questions
+      const copySummaryBtn = document.getElementById("copy-summary-btn");
+      const copySummaryDefaultHtml = copySummaryBtn.innerHTML;
+      copySummaryBtn.addEventListener("click", () => {
+        if (!lastAnalyzedResults || lastAnalyzedResults.length === 0) return;
+        const content = buildPlainTextExport(lastAnalyzedResults, lastDoctorQuestions);
+        copyTextToClipboard(
+          content,
+          copySummaryBtn,
+          copySummaryDefaultHtml,
+          "✓ Copied! / Copy ho gaya!",
+          "Copied! / Copy ho gaya!"
+        );
+      });
+
+      document.getElementById("print-pdf-btn").addEventListener("click", () => window.print());
+      document.getElementById("download-txt-btn").addEventListener("click", downloadTxtExplanation);
+      document.getElementById("read-aloud-btn").addEventListener("click", toggleReadAloud);
+
+      document.getElementById("copy-questions-btn").addEventListener("click", (e) => {
+        if (!lastDoctorQuestions.length) return;
+        const txt = "Questions to ask my doctor (from SehatSaathi):\n\n" +
+          lastDoctorQuestions.map((q, i) => `${i + 1}. ${q.en}\n   ${q.hi}`).join("\n\n");
+        copyTextToClipboard(txt, e.currentTarget, "&#128203; Copy Questions");
+      });
+
+      // Compare Two Reports
+      document.getElementById("load-sample-compare-btn").addEventListener("click", () => {
+        document.getElementById("compare-date-1").value = "2026-06-10";
+        document.getElementById("compare-date-2").value = "2026-12-10";
+        document.getElementById("compare-text-1").value = SAMPLE_COMPARE_1;
+        document.getElementById("compare-text-2").value = SAMPLE_COMPARE_2;
+        showToast("Sample comparison reports loaded! Click 'Compare Reports'.");
+      });
+
+      document.getElementById("run-compare-btn").addEventListener("click", runComparison);
+
+      document.getElementById("clear-compare-btn").addEventListener("click", () => {
+        document.getElementById("compare-date-1").value = "";
+        document.getElementById("compare-date-2").value = "";
+        document.getElementById("compare-text-1").value = "";
+        document.getElementById("compare-text-2").value = "";
+        document.getElementById("compare-results-card").style.display = "none";
+        lastComparisonData = null;
+      });
+
+      // Prompt Lab Copy Buttons
+      document.querySelectorAll(".copy-prompt-btn").forEach(btn => {
+        const defaultLabel = btn.innerHTML;
+        btn.addEventListener("click", () => {
+          const pre = document.getElementById(btn.dataset.promptId);
+          if (pre) copyTextToClipboard(pre.textContent, btn, defaultLabel);
+        });
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
